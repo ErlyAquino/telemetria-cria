@@ -30,6 +30,9 @@ const NOMES = {
   co2: 'CO₂',
   mq2: 'MQ-2 (relativo)',
   mq135: 'MQ-135 (relativo)',
+  tensao: 'Tensão',
+  ruido: 'Ruído',
+  tds: 'Sólidos dissolvidos (TDS)',
 };
 const UNIDADES = { C: '°C', 'uS/cm': 'µS/cm', 'Rs/R0': 'Rs/R₀', estado: '', pH: '' };
 
