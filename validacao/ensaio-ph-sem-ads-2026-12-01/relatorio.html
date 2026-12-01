@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Ensaio de pH sem o ADS1115</title>
+<style>
+@page { size: A4; margin: 18mm 17mm 18mm 17mm; @bottom-center { content: counter(page) " / " counter(pages); font-size: 8pt; color: #666; } }
+body { font-family: "Carlito", "DejaVu Sans", sans-serif; font-size: 10.5pt; line-height: 1.42; color: #191919; }
+h1 { font-size: 19pt; margin: 0 0 2pt; }
+h2 { font-size: 13.5pt; margin: 18pt 0 5pt; border-bottom: 1px solid #ccc; padding-bottom: 2pt; break-after: avoid; }
+h3 { font-size: 11pt; margin: 12pt 0 3pt; break-after: avoid; }
+p { margin: 0 0 7pt; }
+.sub { color: #666; margin-bottom: 12pt; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin: 6pt 0 10pt; }
+th, td { border-bottom: 1px solid #ddd; padding: 2.5pt 5pt; text-align: right; }
+th { border-bottom: 1.2px solid #888; font-weight: bold; }
+th:first-child, td:first-child { text-align: left; }
+table.txt td, table.txt th { text-align: left; vertical-align: top; }
+figure { margin: 8pt 0 10pt; break-inside: avoid; }
+figure img { width: 100%; }
+figcaption { font-size: 8.8pt; color: #555; margin-top: 2pt; }
+.resumo { background: #f3f6fb; border-left: 3px solid #257de0; padding: 7pt 10pt; margin: 8pt 0 10pt; }
+.resumo p:last-child, li:last-child { margin-bottom: 0; }
+ul { margin: 0 0 7pt; padding-left: 16pt; }
+li { margin-bottom: 3pt; }
+code { font-family: "Liberation Mono", monospace; font-size: 9pt; }
+</style></head><body>
+
+<h1>Ensaio de pH sem o ADS1115</h1>
+<div class="sub">Rede de telemetria do Espaço CRIA · nó <code>teste/no12</code> (PH-4502C lido pelo conversor A/D do ESP32)<br>
+Leituras de 30/11/2026 17h07 a 01/12/2026 13h19 · relatório gerado em 01/12/2026</div>
+
+<div class="resumo">
+<p><b>Resumo.</b> Em 20,2 horas o servidor gravou 7.268 leituras de pH, uma a cada 10 s, sem nenhuma perda.
+O pH médio foi <b>7,66</b>; no período estável, das 19h às 8h, ficou em <b>7,71</b>.</p>
+<p>Esse valor não é uma medida calibrada: ele vem da reta da folha de dados somada a 0,3 pH. O que o ensaio mede bem é o comportamento da leitura:</p>
+<ul>
+<li>cada leitura isolada oscila com desvio-padrão de 0,13 pH (95% delas entre 7,45 e 7,97), por causa do ruído elétrico na entrada do ESP32;</li>
+<li>a média de 10 minutos oscila só 0,018 pH, porque esse ruído é quase todo aleatório;</li>
+<li>a média caiu cerca de 0,2 pH durante o dia, junto com a temperatura da sala, e voltou a subir à noite;</li>
+<li>houve uma perturbação de 6 minutos às 11h14 de 01/12, em que o pH lido chegou a 2,4.</li>
+</ul>
+</div>
+
+<h2>1. O que foi medido</h2>
+<table class="txt">
+<tr><th>Item</th><th>Como está no ensaio</th></tr>
+<tr><td>Sensor</td><td>Eletrodo de pH com a placa PH-4502C, alimentada em 5 V</td></tr>
+<tr><td>Leitura</td><td>Saída Po → divisor 1 kΩ / 2 kΩ → GPIO 34 do ESP32 (ADC de 12 bits, atenuação de 11 dB), sem ADS1115</td></tr>
+<tr><td>Programa</td><td><code>claudin-rob/aula-agua/codigo/01d_ph4502c_esp32_telemetria</code></td></tr>
+<tr><td>Cada leitura</td><td>30 amostras em 150 ms; descarta as 5 mais altas e as 5 mais baixas e tira a média das 20 restantes</td></tr>
+<tr><td>Conversão em pH</td><td>pH = 7 + (V<sub>pino</sub> − 1,702) / (−0,118): reta da folha de dados com +0,3 pH. Não houve calibração com tampões nesta montagem</td></tr>
+<tr><td>Grandezas gravadas</td><td><code>ph</code>; <code>tensao</code> (tensão real do Po, em V); <code>ruido</code> (diferença entre a maior e a menor das 20 amostras aproveitadas, em mV no Po)</td></tr>
+<tr><td>Intervalo</td><td>10 s</td></tr>
+</table>
+<p>Os dados vieram da exportação do servidor (<code>/api/exportar.csv</code>) e estão em <code>leituras-no12.csv</code>, nesta pasta.
+A temperatura usada na comparação é a dos nós <code>teste/no8</code> (DHT22, ar da sala) e <code>teste/no11</code> (DS18B20).</p>
+
+<h3>Integridade dos dados</h3>
+<p>Desde o último reinício do nó (30/11, 17h08), eram esperadas 7.266 leituras de pH e chegaram 7.266:
+nenhuma lacuna maior que 10 s. O contador <code>seq</code> foi de 1 a 21.798 sem saltos (21.798 mensagens das três grandezas), ou seja, <b>perda de 0%</b>.
+O nó não reiniciou durante o ensaio. Antes das 17h07 só havia tensão e ruído: o pH passou a ser publicado quando a reta de referência foi gravada.</p>
+
+<h2>2. O pH ao longo do período</h2>
+<figure><img src="figuras/f1-ph-periodo.png">
+<figcaption>Figura 1. Cada ponto é uma leitura; a linha é a média de 10 minutos. A faixa laranja marca a perturbação das 11h14, tratada na seção 5 e deixada fora das médias.</figcaption></figure>
+
+<table>
+<tr><th>Trecho</th><th>Leituras</th><th>Média</th><th>Mediana</th><th>Desvio-padrão</th><th>Mínimo</th><th>Máximo</th></tr>
+<tr><td>Período todo</td><td>7.268</td><td>7,65</td><td>7,67</td><td>0,23</td><td>2,40</td><td>8,99</td></tr>
+<tr><td>Período todo, sem a perturbação</td><td>7.235</td><td>7,66</td><td>7,67</td><td>0,16</td><td>6,01</td><td>8,99</td></tr>
+<tr><td>Período estável (19h a 8h)</td><td>4.680</td><td>7,71</td><td>7,70</td><td>0,13</td><td>6,96</td><td>8,37</td></tr>
+<tr><td>Perturbação (11h12 a 11h18)</td><td>33</td><td>5,60</td><td>5,74</td><td>1,36</td><td>2,40</td><td>7,43</td></tr>
+</table>
+
+<figure><img src="figuras/f2-paineis.png">
+<figcaption>Figura 2. As médias do pH, da tensão e do ruído, com a temperatura dos outros nós na mesma escala de tempo. O fundo cinza é o período estável; a faixa laranja, a perturbação.</figcaption></figure>
+
+<h2>3. Por que o pH deu esse valor</h2>
+<p>A tensão média no Po no período estável foi de <b>2,429 V</b>, o que dá 1,619 V no pino do ESP32 depois do divisor. Daí:</p>
+<ul>
+<li>pela reta da folha de dados (pH 7 em 2,50 V no Po e −0,177 V por pH), essa tensão corresponde a pH 7,41;</li>
+<li>com a correção de +0,3 pH pedida a partir das medidas de conferência, o valor publicado fica em 7,71.</li>
+</ul>
+<p>Ou seja, o número do painel é a tensão do Po vista por uma reta genérica, deslocada em 0,3. Três coisas limitam a confiança no valor absoluto:</p>
+<ul>
+<li><b>O zero da placa.</b> A tensão do Po em pH 7 depende do trimpot de offset da PH-4502C. A correção de +0,3 acerta esse zero só nas condições em que as medidas de conferência foram feitas.</li>
+<li><b>A inclinação.</b> A reta usa −0,177 V/pH, o valor teórico. Um eletrodo usado costuma ter inclinação menor; o erro cresce com a distância do pH 7. Em pH 7,7 o efeito é pequeno, de poucos centésimos.</li>
+<li><b>O conversor do ESP32.</b> O erro absoluto do ADC do ESP32, mesmo com a calibração de fábrica, é de dezenas de milivolts. Cada 12 mV no pino valem 0,1 pH. Parte dos 0,3 pH de diferença nas medidas de conferência pode ser esse erro, e não a sonda.</li>
+</ul>
+<p>Sem uma calibração de dois pontos com tampões nesta mesma montagem, o valor absoluto tem incerteza da ordem de alguns décimos de pH. O relatório não tem como dizer qual é o pH verdadeiro do líquido: isso exige a leitura de um tampão ou de um medidor de referência no mesmo líquido.</p>
+
+<h2>4. Por que o pH varia</h2>
+<p>O ensaio mostra três variações diferentes, com causas diferentes.</p>
+
+<h3>4.1 A oscilação rápida, de leitura para leitura</h3>
+<p>De uma leitura para a seguinte, 10 s depois, o pH salta para cima e para baixo. No período estável o desvio-padrão é de 0,13 pH, que corresponde a 22 mV no Po.
+A distribuição segue de perto uma curva normal (figura 3), como se espera de ruído aleatório.</p>
+<figure><img src="figuras/f3-histograma.png">
+<figcaption>Figura 3. As leituras se espalham em torno da média como ruído aleatório, sem dois patamares nem cauda para um lado.</figcaption></figure>
+<p>A origem não é o líquido: o pH de uma solução não muda 0,1 em 10 segundos e volta. É ruído elétrico na medida de tensão:</p>
+<ul>
+<li><b>O ruído dentro de cada leitura é grande.</b> Entre as 20 amostras aproveitadas de uma mesma leitura, tomadas em 150 ms, a diferença típica foi de 180 mV no Po (mediana), o equivalente a 1,0 pH. A média das 20 amostras reduz isso, mas não elimina.</li>
+<li><b>A resolução do ADC não é o limite.</b> Um passo do conversor de 12 bits vale cerca de 1,2 mV no Po, ou 0,007 pH. O ruído observado é mais de cem vezes maior que o passo.</li>
+<li><b>O ruído mudou de patamar às 17h11 de 30/11.</b> Nos primeiros oito minutos ele ficou perto de 22 mV; às 17h11 subiu de uma vez para cerca de 170 mV e não voltou mais (figura 4). Uma mudança brusca assim aponta para algo na montagem ou em volta dela, e não para o ESP32 em si, que era o mesmo antes e depois.</li>
+</ul>
+<figure><img src="figuras/f6-inicio.png">
+<figcaption>Figura 4. O início do ensaio. A linha laranja marca as 17h11, quando o ruído dentro de cada leitura aumenta cerca de oito vezes.</figcaption></figure>
+<p>Os dados não dizem o que aconteceu às 17h11. As causas mais prováveis, a conferir na bancada: a sonda ter sido movida ou mergulhada em outro recipiente, outro equipamento ligado no mesmo líquido ou na mesma fonte (bomba, sensor de condutividade, carregador), ou um fio do divisor ou do terra mexido.
+Vale conferir isso antes do ensaio com o ADS1115, porque um ruído que entra pelo terra ou pelo líquido aparece nos dois conversores.</p>
+
+<h3>4.2 O que a média resolve</h3>
+<figure><img src="figuras/f4-media.png">
+<figcaption>Figura 5. Desvio-padrão do pH conforme a duração da média. Os pontos pretos são o que se espera de ruído puramente aleatório.</figcaption></figure>
+<p>Como o ruído é quase todo aleatório, a média o reduz na proporção da raiz do número de leituras. A média de 1 minuto já oscila 0,052 pH e a de 10 minutos, 0,018 pH.
+Acima de 30 minutos a média medida fica acima do esperado: o que sobra ali já não é ruído, é a deriva lenta da seção seguinte.</p>
+
+<h3>4.3 A variação lenta, ao longo do dia</h3>
+<p>A média do pH não ficou parada (figura 2, primeiro painel):</p>
+<ul>
+<li>começou em 7,59 na primeira hora (17h) e subiu até cerca de 7,72 à noite;</li>
+<li>entre 19h e 8h ficou estável: as médias horárias variaram só de 7,69 a 7,72;</li>
+<li>a partir das 8h caiu, chegando a 7,49 entre 10h e 12h30, cerca de 0,2 pH abaixo da noite.</li>
+</ul>
+<p>Essa curva acompanha a temperatura da sala. O DS18B20 marcou cerca de 25 °C às 17h, subiu para 28,5 °C à noite e voltou a cair depois das 8h, padrão de ar-condicionado ligado durante o dia.
+A correlação entre a média de 10 minutos do pH e a temperatura do ar foi de 0,37; com o ruído, de -0,53. São correlações moderadas e não provam a causa. As explicações possíveis:</p>
+<ul>
+<li><b>Deriva da eletrônica com a temperatura.</b> O offset da placa PH-4502C e a referência do ADC do ESP32 mudam com a temperatura. Uma variação de 0,2 pH equivale a 35 mV no Po, compatível com esse tipo de deriva para 3 °C.</li>
+<li><b>Mudança real no líquido.</b> Água pouco tamponada troca CO₂ com o ar, e o pH dela muda de verdade em horas. A subida lenta das primeiras horas também pode ser a acomodação do eletrodo depois de mergulhado.</li>
+<li><b>Efeito do próprio ruído.</b> Durante o dia o ruído foi maior (mediana de 243 mV, contra 180 mV à noite). Se os picos não forem simétricos, a média de cada leitura se desloca um pouco.</li>
+<li><b>Efeito da temperatura no eletrodo.</b> É real, mas pequeno aqui: perto de pH 7,7 e para 3 °C, fica abaixo de 0,01 pH. Sozinho, não explica os 0,2.</li>
+</ul>
+<p>Com um só canal de medida não dá para separar essas causas. O ensaio com o ADS1115 ajuda: se a variação diária sumir, ela vinha do conversor do ESP32; se continuar igual, vem da placa PH-4502C, do eletrodo ou do líquido.</p>
+
+<h2>5. A perturbação das 11h14</h2>
+<figure><img src="figuras/f5-evento.png">
+<figcaption>Figura 6. Entre 11h12 e 11h18 de 01/12 a tensão do Po subiu de 2,5 V para até 3,37 V, e o pH lido caiu até 2,4.</figcaption></figure>
+<p>Durante cerca de 6 minutos (33 leituras) a tensão subiu, oscilou muito, com ruído de até 1976 mV dentro de uma leitura, e depois voltou sozinha ao patamar anterior.
+Esse formato é típico de mexer na sonda: tirar o eletrodo do líquido, tocar no conector BNC ou nos fios, ou mergulhá-lo em outra solução por instantes. Não é o comportamento de um líquido cujo pH muda.</p>
+<p>Os 20 minutos anteriores já mostravam leituras um pouco mais baixas e ruidosas, o que combina com atividade na bancada. Essas leituras estão gravadas no servidor como qualquer outra; neste relatório elas ficaram fora das médias.</p>
+
+<h2>6. Conclusões e próximos passos</h2>
+<ul>
+<li><b>A rede e o nó funcionaram sem falha</b>: 20,2 h, perda de 0%, nenhum reinício.</li>
+<li><b>O valor absoluto (perto de 7,7) não está validado.</b> Ele depende da correção de 0,3 pH sobre a reta genérica. Uma calibração com dois tampões nesta montagem resolve.</li>
+<li><b>A leitura isolada pelo ADC do ESP32 não atende ±0,2 pH</b>: 95% das leituras ficam em ±0,26 em torno da média. A média de 1 minuto atende com folga.</li>
+<li><b>O ruído de 170 a 180 mV não é o normal do ESP32</b>: nos primeiros minutos era de ~20 mV. Convém achar o que mudou às 17h11 antes de comparar com o ADS1115.</li>
+<li><b>Para a comparação com o ADS1115</b>, repita o ensaio com a mesma sonda no mesmo líquido, pelo mesmo tempo e cobrindo o mesmo ciclo de ar-condicionado, publicando as mesmas três grandezas. Os números a comparar são o desvio-padrão da leitura isolada (0,13 pH aqui), o ruído dentro da leitura (180 mV) e a variação entre noite e dia (0,2 pH).</li>
+</ul>
+
+<h2 style="break-before: page">Anexo: médias por hora</h2>
+<p>Sem as leituras da perturbação das 11h14. A temperatura é a do ar (DHT22, <code>teste/no8</code>).</p>
+<table>
+<tr><th>Hora</th><th>Leituras</th><th>pH médio</th><th>Desvio-padrão</th><th>Mínimo</th><th>Máximo</th><th>Po (V)</th><th>Ruído (mV)</th><th>Ar (°C)</th></tr>
+<tr><td>30/11 17h</td><td>312</td><td>7,59</td><td>0,15</td><td>7,01</td><td>8,99</td><td>2,447</td><td>148</td><td>26,9</td></tr>
+<tr><td>30/11 18h</td><td>360</td><td>7,64</td><td>0,14</td><td>7,12</td><td>8,31</td><td>2,440</td><td>172</td><td>28,3</td></tr>
+<tr><td>30/11 19h</td><td>360</td><td>7,69</td><td>0,13</td><td>7,26</td><td>8,25</td><td>2,432</td><td>164</td><td>28,7</td></tr>
+<tr><td>30/11 20h</td><td>360</td><td>7,70</td><td>0,13</td><td>7,00</td><td>8,09</td><td>2,430</td><td>168</td><td>28,8</td></tr>
+<tr><td>30/11 21h</td><td>360</td><td>7,72</td><td>0,12</td><td>7,27</td><td>8,07</td><td>2,427</td><td>178</td><td>28,8</td></tr>
+<tr><td>30/11 22h</td><td>360</td><td>7,72</td><td>0,12</td><td>7,28</td><td>8,15</td><td>2,426</td><td>177</td><td>28,7</td></tr>
+<tr><td>30/11 23h</td><td>360</td><td>7,71</td><td>0,12</td><td>7,24</td><td>8,28</td><td>2,427</td><td>177</td><td>28,6</td></tr>
+<tr><td>01/12 00h</td><td>360</td><td>7,71</td><td>0,12</td><td>7,01</td><td>8,22</td><td>2,428</td><td>170</td><td>28,6</td></tr>
+<tr><td>01/12 01h</td><td>360</td><td>7,71</td><td>0,12</td><td>7,15</td><td>8,13</td><td>2,427</td><td>167</td><td>28,5</td></tr>
+<tr><td>01/12 02h</td><td>360</td><td>7,70</td><td>0,11</td><td>7,26</td><td>8,14</td><td>2,429</td><td>177</td><td>28,4</td></tr>
+<tr><td>01/12 03h</td><td>360</td><td>7,70</td><td>0,13</td><td>7,08</td><td>8,31</td><td>2,429</td><td>192</td><td>28,3</td></tr>
+<tr><td>01/12 04h</td><td>360</td><td>7,70</td><td>0,12</td><td>7,31</td><td>8,30</td><td>2,430</td><td>181</td><td>28,2</td></tr>
+<tr><td>01/12 05h</td><td>360</td><td>7,69</td><td>0,14</td><td>6,96</td><td>8,26</td><td>2,432</td><td>190</td><td>28,3</td></tr>
+<tr><td>01/12 06h</td><td>360</td><td>7,70</td><td>0,13</td><td>7,29</td><td>8,16</td><td>2,430</td><td>188</td><td>29,0</td></tr>
+<tr><td>01/12 07h</td><td>360</td><td>7,72</td><td>0,13</td><td>7,38</td><td>8,37</td><td>2,426</td><td>200</td><td>30,0</td></tr>
+<tr><td>01/12 08h</td><td>360</td><td>7,70</td><td>0,15</td><td>7,25</td><td>8,22</td><td>2,430</td><td>220</td><td>28,9</td></tr>
+<tr><td>01/12 09h</td><td>360</td><td>7,65</td><td>0,15</td><td>7,05</td><td>8,13</td><td>2,439</td><td>207</td><td>28,0</td></tr>
+<tr><td>01/12 10h</td><td>360</td><td>7,52</td><td>0,19</td><td>6,01</td><td>8,14</td><td>2,462</td><td>249</td><td>28,2</td></tr>
+<tr><td>01/12 11h</td><td>327</td><td>7,43</td><td>0,17</td><td>6,89</td><td>7,87</td><td>2,478</td><td>255</td><td>28,4</td></tr>
+<tr><td>01/12 12h</td><td>360</td><td>7,57</td><td>0,14</td><td>7,00</td><td>8,16</td><td>2,452</td><td>213</td><td>28,2</td></tr>
+<tr><td>01/12 13h</td><td>116</td><td>7,61</td><td>0,13</td><td>7,25</td><td>7,95</td><td>2,446</td><td>203</td><td>27,9</td></tr>
+</table>
+
+</body></html>

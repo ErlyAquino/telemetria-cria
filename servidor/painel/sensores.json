@@ -3,5 +3,7 @@
   "teste/no7": "MH-Z19C",
   "teste/no8": "DHT22",
   "teste/no10": "ESP32-CAM",
-  "teste/no11": "DS18B20"
+  "teste/no11": "DS18B20",
+  "teste/no12": "PH-4502C",
+  "teste/no13": "TDS Meter"
 }
