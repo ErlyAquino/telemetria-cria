@@ -16,6 +16,7 @@
   --brilho-vermelho: 0 0 2px #ff2d21, 0 0 8px rgba(255, 45, 33, 0.7), 0 0 16px rgba(255, 45, 33, 0.4);
   /* Cores que o painel.js passa aos gráficos. */
   --linha: #39ff14;
+  --bruto: #ffb000;
   --grade: rgba(57, 255, 20, 0.12);
   --eixo: #c0392b;
   --fonte-eixo: 'DejaVu Sans Mono', Consolas, 'Courier New', monospace;

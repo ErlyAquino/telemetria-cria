@@ -12,6 +12,9 @@ export const COLUNAS = ['data_hora', 'projeto', 'no', 'grandeza', 'valor', 'unid
 const BOM = '\uFEFF';
 const FIM_DE_LINHA = '\r\n';
 
+// Colunas da exportação da série com redução de ruído (src/filtro.js).
+export const COLUNAS_DO_FILTRO = ['data_hora', 'projeto', 'no', 'grandeza', 'bruto', 'filtrado', 'incerteza', 'ruido', 'degrau', 'descartada', 't_ms'];
+
 export function criarFormatador({ formato = 'br', fusoHorario } = {}) {
   if (formato !== 'br' && formato !== 'internacional') {
     throw new Error(`formato de CSV desconhecido: ${formato}`);
@@ -45,7 +48,33 @@ export function criarFormatador({ formato = 'br', fusoHorario } = {}) {
     return String(valor).replace('.', decimal);
   }
 
+  // Casas decimais fixas, para a planilha não mostrar 7.786016000000001.
+  function arredondado(valor, casas) {
+    return numero(Number(valor).toFixed(casas));
+  }
+
   return {
+    cabecalhoDoFiltro() {
+      return (formato === 'br' ? BOM : '') + COLUNAS_DO_FILTRO.join(separador) + FIM_DE_LINHA;
+    },
+    // registro: { t, projeto, no, grandeza, bruto, filtrado, incerteza, ruido, degrau, descartada }
+    linhaDoFiltro(r) {
+      return (
+        [
+          formatoDeData.format(new Date(r.t)),
+          campo(r.projeto),
+          campo(r.no),
+          campo(r.grandeza),
+          numero(r.bruto),
+          arredondado(r.filtrado, 4),
+          arredondado(r.incerteza, 4),
+          arredondado(r.ruido, 4),
+          r.degrau ? 1 : 0,
+          r.descartada ? 1 : 0,
+          r.t,
+        ].join(separador) + FIM_DE_LINHA
+      );
+    },
     cabecalho() {
       return (formato === 'br' ? BOM : '') + COLUNAS.join(separador) + FIM_DE_LINHA;
     },
