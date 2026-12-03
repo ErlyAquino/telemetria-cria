@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Caderno de laboratório: pH e condutividade no mesmo balde</title>
+<style>
+@page { size: A4; margin: 18mm 17mm 18mm 17mm; @bottom-center { content: counter(page) " / " counter(pages); font-size: 8pt; color: #666; } }
+body { font-family: "Carlito", "DejaVu Sans", sans-serif; font-size: 10.5pt; line-height: 1.42; color: #191919; }
+h1 { font-size: 19pt; margin: 0 0 2pt; }
+h2 { font-size: 13.5pt; margin: 18pt 0 5pt; border-bottom: 1px solid #ccc; padding-bottom: 2pt; break-after: avoid; }
+h3 { font-size: 11pt; margin: 12pt 0 3pt; break-after: avoid; }
+p { margin: 0 0 7pt; }
+.sub { color: #666; margin-bottom: 12pt; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; margin: 6pt 0 10pt; break-inside: avoid; }
+th, td { border-bottom: 1px solid #ddd; padding: 2.5pt 5pt; text-align: right; vertical-align: top; }
+th { border-bottom: 1.2px solid #888; font-weight: bold; vertical-align: bottom; }
+th:first-child, td:first-child { text-align: left; }
+table.txt td, table.txt th { text-align: left; }
+table.cond { font-size: 8.6pt; }
+table.cond td:nth-child(-n+4), table.cond th:nth-child(-n+4) { text-align: left; }
+table.cond td:nth-child(5), table.cond td:nth-child(8), table.cond td:nth-child(10) { white-space: nowrap; }
+table.cond th, table.cond td { padding-left: 3pt; padding-right: 3pt; }
+figure { margin: 8pt 0 10pt; break-inside: avoid; }
+figure img { width: 100%; }
+figcaption { font-size: 8.8pt; color: #555; margin-top: 2pt; }
+.resumo { background: #f3f6fb; border-left: 3px solid #1f6fb2; padding: 7pt 10pt; margin: 8pt 0 10pt; }
+.resumo p:last-child, li:last-child { margin-bottom: 0; }
+ul, ol { margin: 0 0 7pt; padding-left: 16pt; }
+li { margin-bottom: 3pt; }
+code { font-family: "Liberation Mono", monospace; font-size: 8.8pt; }
+.entrada { border-left: 3px solid #bbb; padding: 1pt 0 1pt 10pt; margin: 10pt 0 12pt; break-inside: avoid; }
+.entrada h3 { margin-top: 0; }
+.entrada .hora { display: inline-block; background: #191919; color: #fff; font-size: 9pt; font-weight: bold; padding: 0 5pt; border-radius: 2pt; margin-right: 5pt; }
+.entrada p { margin-bottom: 4pt; }
+.entrada b.rot { color: #555; font-weight: bold; }
+ul.junto { break-inside: avoid; }
+h1.parte { break-before: page; margin-top: 0; }
+pre { font-family: "Liberation Mono", monospace; font-size: 7.6pt; line-height: 1.3; background: #f6f6f6; border: 1px solid #ddd; padding: 6pt 8pt; margin: 4pt 0 9pt; white-space: pre-wrap; }
+.formula { margin: 4pt 0 8pt 14pt; font-style: italic; }
+table.quebra { break-inside: auto; }
+table.quebra tr { break-inside: avoid; }
+.sim { font-weight: bold; color: #1a7f37; }
+.nao { font-weight: bold; color: #a3261b; }
+.aberta { font-weight: bold; color: #7a5a00; }
+</style></head><body>
+
+<h1>Caderno de laboratório: sonda de pH e sonda de condutividade no mesmo balde</h1>
+<div class="sub">Rede de telemetria do Espaço CRIA · ETE Epitácio Pessoa · nós <code>teste/no12</code> (pH) e <code>teste/no13</code> (condutividade)<br>
+Parte 1, o diagnóstico: ensaios de 03/12/2026, das 12h56 às 14h10 · leituras do servidor desde 0h do mesmo dia</div>
+
+<div class="resumo">
+<p><b>Resumo.</b> O nó de pH marcava cerca de 9,3 na solução da horta, e o medidor manual marcava 7,4. Oito manobras, feitas em pouco mais de uma hora, separaram as causas:</p>
+<ul>
+<li><b>O deslocamento vem da sonda de condutividade.</b> O efeito apareceu nas quatro vezes em que as duas sondas se juntaram ou se separaram no balde, sempre na leitura seguinte. Sozinha no balde, a sonda de pH leu entre 7,08 e 7,15. Com a de condutividade junto, leu 8,87 às 13h10 e subiu de 9,2 para 10,4 entre 13h43 e 14h05.</li>
+<li><b>O filtro de redução de ruído não desloca a leitura.</b> Na manhã, a média da estimativa foi 9,19 e a das leituras, 9,20.</li>
+<li><b>A calibração erra para baixo.</b> Sozinha, a sonda leu 0,5 pH abaixo do medidor manual num copo de água mineral e de 0,25 a 0,32 abaixo no balde.</li>
+<li><b>O ruído não vem da sonda de condutividade, e a origem dele não foi identificada.</b> No balde a mediana do espalhamento ficou acima de 100 mV com ou sem a sonda de condutividade (160 mV sem, 148 mV com), com a sonda de pH solta ou presa e com a bomba ligada ou desligada. No copo foi de 24 mV.</li>
+<li><b>Causa provável do deslocamento:</b> o programa em uso no nó de condutividade (<code>06d</code>, de 01/12) deixa o sensor ligado o tempo todo. O outro programa do projeto para esse sensor (<code>06c</code>) o liga só durante a medida, justamente porque o sensor ligado atrapalha a sonda de pH (Seção 7).</li>
+</ul>
+<p>Até aqui nada foi alterado nos programas dos nós nem no servidor, e a sonda de condutividade ficou fora do balde. A correção, feita na tarde do mesmo dia, está na <b>Parte 2</b>: com o sensor de condutividade ligado só durante a medida, as duas sondas voltaram a conviver no balde.</p>
+</div>
+
+<h2>1. Motivo dos ensaios</h2>
+<p>Na manhã de 03/12 o painel mostrava pH entre 8,8 e 9,8 para a solução da horta. O medidor manual, na mesma solução, marcava 7,4. As suspeitas iniciais eram a calibração do nó e o filtro de redução de ruído posto no servidor em 02/12.</p>
+
+<h2>2. Material e condições</h2>
+<table class="txt quebra">
+<tr><th style="width:27%">Item</th><th>Descrição</th></tr>
+<tr><td>Nó de pH (<code>teste/no12</code>)</td><td>Sonda de pH com a placa PH-4502C, lida pelo conversor interno do ESP32 (pino 34) por um divisor de 1 kΩ e 2 kΩ. Sem calibração gravada: o programa usa a reta da folha de dados somada a 0,3 pH.</td></tr>
+<tr><td>Nó de condutividade (<code>teste/no13</code>)</td><td>Sensor TDS Meter V1.0 lido por outro ESP32, com o programa <code>06d</code>. Publica a tensão medida e a condutividade calculada. Pelo programa, o sensor fica alimentado o tempo todo pelo pino de 3,3 V; a montagem não foi conferida.</td></tr>
+<tr><td>Temperatura</td><td>Nó <code>teste/no11</code> (DS18B20): 25,3 °C durante os ensaios.</td></tr>
+<tr><td>Medidor manual de pH</td><td>Referência dos ensaios. A calibração dele não foi conferida neste dia.</td></tr>
+<tr><td>Líquidos</td><td>Solução do balde da horta, com bomba e queda de água; um copo de água mineral, parado.</td></tr>
+<tr><td>Leitura do pH</td><td>A cada 10 s o nó mede a tensão 30 vezes, uma a cada 5 ms, descarta as 5 mais altas e as 5 mais baixas e publica a média das 20 restantes.</td></tr>
+<tr><td>Espalhamento</td><td>Distância, em mV na saída da placa, entre a maior e a menor das 20 amostras usadas em cada leitura. É a medida de ruído usada neste caderno.</td></tr>
+<tr><td>Horas</td><td>Tiradas das leituras gravadas no servidor. As manobras não foram anotadas na hora: valem a primeira leitura depois de cada uma. A hora da manobra 4 é aproximada e as das manobras 5 e 6 foram inferidas das leituras. As das manobras 7 e 8 são as do salto na tensão do nó da condutividade.</td></tr>
+</table>
+
+<h2>3. O que as leituras já mostravam antes dos ensaios</h2>
+<figure><img src="figuras/f1-o-dia.png" alt="pH, espalhamento e tensão da sonda de condutividade ao longo do dia">
+<figcaption>Figura 1. Leituras de 0h às 14h10 de 03/12. As duas sondas ficaram no mesmo balde até 12h56. Nenhum dos dois nós reiniciou no período.</figcaption></figure>
+
+<div class="entrada">
+<h3><span class="hora">1h30 a 5h</span>Leituras calmas em dois patamares</h3>
+<p><b class="rot">Observado.</b> Das 1.266 leituras do período, 584 tiveram espalhamento abaixo de 60 mV. Elas caem em dois valores: 288 entre 7,10 e 7,35 (mediana 7,22) e 296 entre 7,80 e 8,05 (mediana 7,92). Nenhuma ficou entre 7,35 e 7,80. As 541 leituras com espalhamento de 100 mV ou mais ficam no meio, com mediana 7,59 (Figura 2).</p>
+<p><b class="rot">Leitura.</b> A distância entre os patamares, 0,69 pH, equivale a 123 mV na saída da placa, próxima do espalhamento do resto do dia (150 mV). A tensão parece alternar entre dois níveis: quando alterna dentro de uma leitura, aparece como espalhamento; quando alterna devagar, cada leitura cai inteira em um nível. No resto da manhã, só 1 de 2.496 leituras foi calma. A origem dos dois níveis não foi identificada.</p>
+</div>
+<figure><img src="figuras/f3-patamares-da-madrugada.png" alt="Histograma das leituras calmas e agitadas da madrugada">
+<figcaption>Figura 2. As leituras calmas da madrugada ficam em 7,2 ou em 7,9; as agitadas, entre os dois.</figcaption></figure>
+
+<div class="entrada">
+<h3><span class="hora">5h45min30</span>Salto das duas medidas, sem manobra registrada</h3>
+<p><b class="rot">Observado.</b> A tensão lida pelo nó da condutividade caiu de 2,39 para 2,05 V de uma leitura para a seguinte. Na leitura seguinte do pH, a tensão da placa caiu de 2,50 para 2,26 V, e o pH lido passou de 7,3 para 8,6 (Figura 3). A temperatura ficou em 28,4 °C antes e depois. O pH lido continuou subindo e chegou a 9,4 às 9h.</p>
+<p><b class="rot">Leitura.</b> Uma mudança de 1,3 pH em dez segundos, sem nada ser adicionado à solução, não é química. As duas medidas mudaram juntas, o que aponta para ligação elétrica entre as sondas. O que mudou na sonda de condutividade nessa hora não é conhecido.</p>
+</div>
+<figure><img src="figuras/f2-salto-5h45.png" alt="pH e tensão da sonda de condutividade em torno de 5h45">
+<figcaption>Figura 3. O salto das 5h45, leitura a leitura.</figcaption></figure>
+
+<div class="entrada">
+<h3><span class="hora">6h a 12h54</span>O filtro acompanha as leituras</h3>
+<p><b class="rot">Observado.</b> Em 2.490 leituras, a média das leituras do nó foi 9,205 e a da estimativa do filtro, 9,193: diferença de 0,012 pH.</p>
+<p><b class="rot">Leitura.</b> O valor perto de 9 já está na tensão que o nó mede. O filtro não é a causa do deslocamento.</p>
+</div>
+
+<h2>4. Ensaios</h2>
+<figure><img src="figuras/f4-ensaios.png" alt="pH, espalhamento e tensão da sonda de condutividade durante os ensaios">
+<figcaption>Figura 4. Os ensaios, leitura a leitura. As linhas verticais são as manobras 1 a 8, descritas abaixo. Os triângulos são leituras de transição fora da escala, com o valor ao lado.</figcaption></figure>
+<ul class="junto"><li><b>1</b> (12h56): sonda de pH sai do balde e vai para um copo de água mineral.</li><li><b>2</b> (13h10): sonda de pH volta ao balde, com a de condutividade ainda lá.</li><li><b>3</b> (13h11): sonda de condutividade sai do balde e vai para o copo.</li><li><b>4</b> (13h15): sonda de pH presa, longe da queda de água (hora aproximada).</li><li><b>5</b> (13h17): bomba desligada (hora inferida das leituras).</li><li><b>6</b> (13h21): bomba ligada de novo (hora inferida das leituras).</li><li><b>7</b> (13h42): sonda de condutividade volta ao balde, com a de pH presa.</li><li><b>8</b> (14h06): sonda de condutividade sai do balde de novo e volta para o copo.</li></ul>
+
+<div class="entrada">
+<h3><span class="hora">12h56</span>Manobra 1: sonda de pH sozinha num copo de água mineral</h3>
+<p><b class="rot">Feito.</b> A sonda de pH saiu do balde e foi para um copo de água mineral, parado. A sonda de condutividade ficou no balde.</p>
+<p><b class="rot">Observado.</b> A primeira leitura no copo foi 7,08. A leitura desceu devagar e estava em 6,50 entre 13h08 e 13h10, ainda sem estabilizar. O espalhamento caiu de 150 para 24 mV, e o ruído de uma leitura, de 0,122 para 0,016 pH. O medidor manual, no mesmo copo, marcou 7,0 (leitura informada entre 13h02 e 13h07).</p>
+<p><b class="rot">Observado no outro nó.</b> Quando a sonda de pH saiu do balde, a condutividade lida subiu de 1.690 para 1.904 µS/cm e voltou a 1.665 em 14 minutos.</p>
+<p><b class="rot">Leitura.</b> Sozinha, a sonda lê 0,5 pH abaixo do medidor manual. No balde ela lia 1,9 acima. Uma reta de calibração errada não dá erros de sinais opostos em dois líquidos de pH tão próximo, então o deslocamento do balde não é da calibração. O copo não separa as causas do ruído: nele a sonda estava parada e também longe da sonda de condutividade e da bomba.</p>
+</div>
+
+<div class="entrada">
+<h3><span class="hora">13h10</span>Manobra 2: sonda de pH de volta ao balde, com a de condutividade</h3>
+<p><b class="rot">Feito.</b> A sonda de pH voltou ao balde. A sonda de condutividade ainda estava lá.</p>
+<p><b class="rot">Observado.</b> Depois de uma leitura de transição (11,8), o nó leu 8,87 (de 8,64 a 8,93, em 5 leituras), com espalhamento de 144 mV.</p>
+<p><b class="rot">Leitura.</b> O deslocamento voltou assim que as duas sondas ficaram de novo no mesmo líquido.</p>
+</div>
+
+<div class="entrada">
+<h3><span class="hora">13h11</span>Manobra 3: sonda de condutividade sai do balde</h3>
+<p><b class="rot">Feito.</b> A sonda de condutividade foi levada para o copo de água mineral. A sonda de pH ficou sozinha no balde, solta, com a bomba ligada.</p>
+<p><b class="rot">Observado.</b> Na leitura seguinte o pH foi 7,20: queda de 1,7 pH em dez segundos. Nos minutos seguintes a mediana foi 7,15 (23 leituras). O espalhamento não caiu: mediana de 141 mV, contra 144 mV com as duas sondas, e ficou mais irregular (metade das leituras entre 128 e 182 mV; antes, entre 144 e 159). No copo, o nó da condutividade passou a ler cerca de 147 µS/cm.</p>
+<p><b class="rot">Leitura.</b> Este é o ensaio decisivo para o deslocamento: ele some quando a sonda de condutividade sai e volta quando ela entra (manobra 2). Para o ruído, o resultado é o contrário do esperado: ele continua no balde sem a sonda de condutividade.</p>
+</div>
+
+<div class="entrada">
+<h3><span class="hora">cerca de 13h15</span>Manobra 4: sonda de pH presa, longe da queda de água</h3>
+<p><b class="rot">Feito.</b> A sonda de pH ficava solta, perto da parede do balde, e balançava com a queda de água. Foi presa, parada, longe da queda.</p>
+<p><b class="rot">Observado.</b> Espalhamento com mediana de 105 mV em 10 leituras, contra 141 mV com a sonda solta. O pH lido ficou em 7,09.</p>
+<p><b class="rot">Leitura.</b> O movimento da sonda responde por uma parte pequena do ruído, não pela maior parte. O trecho é curto (menos de dois minutos).</p>
+</div>
+
+<div class="entrada">
+<h3><span class="hora">13h17</span>Manobra 5: bomba desligada</h3>
+<p><b class="rot">Feito.</b> A bomba do balde foi desligada, com a sonda de pH presa.</p>
+<p><b class="rot">Observado.</b> No momento da manobra o nó deu uma leitura de pH 3,5 e levou cerca de um minuto para voltar a 7. Com a bomba desligada, o espalhamento subiu para 272 mV de mediana (21 leituras), e o pH lido ficou em 7,08, variando de 6,89 a 7,60.</p>
+<p><b class="rot">Leitura.</b> A bomba em funcionamento não é a origem do ruído: sem ela o ruído aumentou. A leitura absurda no momento de desligar mostra que a bomba está acoplada eletricamente à medida.</p>
+</div>
+
+<div class="entrada">
+<h3><span class="hora">13h21</span>Manobra 6: bomba ligada de novo</h3>
+<p><b class="rot">Feito.</b> A bomba foi religada. A sonda de pH ficou sozinha no balde, presa, por 20 minutos, sem outra manobra.</p>
+<p><b class="rot">Observado.</b> Outra leitura de transição (pH 3,4) e volta a 7 em cerca de um minuto. Até 13h42, pH lido de 7,10 (de 6,78 a 7,46, em 122 leituras) e espalhamento de 160 mV de mediana, com metade das leituras entre 123 e 258 mV. A estimativa do filtro ao fim do trecho era 7,08 ± 0,04.</p>
+<p><b class="rot">Leitura.</b> O pH lido voltou à faixa esperada para este sensor sem calibração. O ruído continua alto. Este trecho, mais longo, é a referência para a manobra 7.</p>
+</div>
+
+<div class="entrada">
+<h3><span class="hora">13h42</span>Manobra 7: sonda de condutividade de volta ao balde</h3>
+<p><b class="rot">Feito.</b> A sonda de condutividade saiu do copo e voltou ao balde. A sonda de pH continuou presa e a bomba, ligada. Nada mais foi mexido por 23 minutos. O objetivo era verificar se a sonda de condutividade aumenta o ruído do pH.</p>
+<p><b class="rot">Observado no pH.</b> A tensão do nó da condutividade subiu às 13h42min30. Na leitura seguinte o pH foi 8,5; um minuto depois, 9,3; ao fim do trecho, 10,4, com máximo de 10,9 (136 leituras).</p>
+<p><b class="rot">Observado no ruído.</b> O espalhamento teve mediana de 148 mV, com metade das leituras entre 140 e 155 mV; antes da manobra, 160 mV. O ruído de uma leitura foi de 0,14 pH, contra 0,10 antes.</p>
+<p><b class="rot">Observado no outro nó.</b> A condutividade lida foi de 2.041 µS/cm no início do trecho e de 2.102 no fim. Antes da manobra 1 era de 1.690.</p>
+<p><b class="rot">Leitura.</b> O deslocamento se repetiu, e maior que o da manhã: passou de 3 pH. O pH lido subiu por cerca de 15 minutos e ficou perto de 10,5. O espalhamento dentro de cada leitura não aumentou; ficou mais regular. O ruído de uma leitura ficou dentro da faixa medida sem a sonda de condutividade nas manobras 3, 6 e 8 (de 0,07 a 0,16 pH). A sonda de condutividade desloca o pH; não há sinal de que aumente o ruído.</p>
+</div>
+
+<div class="entrada">
+<h3><span class="hora">14h06</span>Manobra 8: sonda de condutividade sai do balde de novo</h3>
+<p><b class="rot">Feito.</b> A sonda de condutividade voltou para o copo de água mineral.</p>
+<p><b class="rot">Observado.</b> A tensão do nó da condutividade caiu às 14h05min40. O pH lido foi 10,1 na última leitura com as duas sondas e 7,2 na seguinte. Até 14h10, pH lido de 7,14 e espalhamento de 219 mV de mediana (25 leituras).</p>
+<p><b class="rot">Leitura.</b> Quarta repetição do mesmo efeito: o deslocamento some em uma leitura quando a sonda de condutividade sai.</p>
+</div>
+
+<h2>5. Quadro das condições</h2>
+<table class="cond">
+<tr><th>Manobra</th><th>Onde</th><th>Sonda de pH</th><th>Bomba</th><th>Trecho medido</th><th>Leituras</th><th>pH (mediana)</th><th>pH (mín. a máx.)</th><th>Espalhamento (mV)</th><th>Metade central (mV)</th><th>Ruído (pH)</th></tr>
+<tr><td>–</td><td>Balde, as duas sondas juntas</td><td>solta</td><td>ligada</td><td>10:00:03 a 12:55:33</td><td>1.054</td><td>9,28</td><td>8,82 a 9,78</td><td>150</td><td>144 a 159</td><td>0,122</td></tr>
+<tr><td>1</td><td>Copo de água mineral, pH sozinho</td><td>parada</td><td>–</td><td>12:59:03 a 13:09:53</td><td>66</td><td>6,56</td><td>6,47 a 6,65</td><td>24</td><td>21 a 26</td><td>0,016</td></tr>
+<tr><td>2</td><td>Balde, as duas sondas juntas</td><td>solta</td><td>ligada</td><td>13:10:13 a 13:10:53</td><td>5</td><td>8,87</td><td>8,64 a 8,93</td><td>144</td><td>140 a 148</td><td>–</td></tr>
+<tr><td>3</td><td>Balde, pH sozinho</td><td>solta</td><td>ligada</td><td>13:11:13 a 13:14:53</td><td>23</td><td>7,15</td><td>6,96 a 7,28</td><td>141</td><td>128 a 182</td><td>0,069</td></tr>
+<tr><td>4</td><td>Balde, pH sozinho</td><td>presa</td><td>ligada</td><td>13:15:23 a 13:16:53</td><td>10</td><td>7,09</td><td>7,00 a 7,19</td><td>105</td><td>82 a 135</td><td>–</td></tr>
+<tr><td>5</td><td>Balde, pH sozinho</td><td>presa</td><td>desligada</td><td>13:17:43 a 13:21:03</td><td>21</td><td>7,08</td><td>6,89 a 7,60</td><td>272</td><td>180 a 310</td><td>0,161</td></tr>
+<tr><td>6</td><td>Balde, pH sozinho</td><td>presa</td><td>religada</td><td>13:22:13 a 13:42:23</td><td>122</td><td>7,10</td><td>6,78 a 7,46</td><td>160</td><td>123 a 258</td><td>0,102</td></tr>
+<tr><td>7</td><td>Balde, as duas sondas juntas</td><td>presa</td><td>ligada</td><td>13:43:03 a 14:05:33</td><td>136</td><td>10,35</td><td>9,10 a 10,92</td><td>148</td><td>140 a 155</td><td>0,136</td></tr>
+<tr><td>8</td><td>Balde, pH sozinho</td><td>presa</td><td>ligada</td><td>14:06:03 a 14:10:03</td><td>25</td><td>7,14</td><td>6,73 a 7,41</td><td>219</td><td>192 a 282</td><td>0,159</td></tr>
+</table>
+<p>Cada trecho começa depois da manobra indicada e exclui as leituras de transição. O ruído é o de uma leitura: o desvio-padrão calculado pelas diferenças entre leituras seguidas; não foi calculado para trechos com menos de 12 leituras. No trecho da manobra 7 o pH lido subiu de 9,2 no primeiro minuto para 10,4 no último. Medidor manual: 7,4 no balde e 7,0 no copo.</p>
+
+<h2>6. Hipóteses e resultado</h2>
+<table class="txt">
+<tr><th style="width:34%">Hipótese</th><th style="width:16%">Resultado</th><th>Evidência</th></tr>
+<tr><td>O filtro de redução de ruído desloca o valor</td><td><span class="nao">Descartada</span></td><td>Média da estimativa e das leituras diferem em 0,012 pH na manhã. O filtro roda no servidor, sobre números já publicados; a tensão que o nó publica já vem deslocada. Ele marcou 16 degraus durante os ensaios e seguiu cada patamar.</td></tr>
+<tr><td>A calibração explica a leitura perto de 9</td><td><span class="nao">Descartada</span></td><td>Sozinha, a sonda lê abaixo do medidor manual (0,5 no copo; 0,25 a 0,32 no balde). O erro do balde com as duas sondas era de 1,9 para cima.</td></tr>
+<tr><td>A sonda de condutividade no mesmo balde desloca o pH</td><td><span class="sim">Confirmada</span></td><td>Quatro repetições, sempre na leitura seguinte: manobra 2 (sobe para 8,87), manobra 3 (cai para 7,20), manobra 7 (de 7,10 para 8,5 e depois 10,4) e manobra 8 (de 10,1 para 7,2). Salto simultâneo das duas medidas às 5h45.</td></tr>
+<tr><td>O ruído vem da sonda de condutividade</td><td><span class="nao">Descartada</span></td><td>Manobra 7, com 20 minutos em cada condição: espalhamento de 160 mV sem ela e 148 mV com ela. Ruído de uma leitura de 0,14 pH com ela e de 0,07 a 0,16 sem ela (manobras 3, 6 e 8). Nas manobras 3 e 8 o espalhamento não caiu quando ela saiu.</td></tr>
+<tr><td>O ruído vem do movimento da sonda de pH na queda de água</td><td><span class="nao">Parte pequena</span></td><td>Manobra 4: de 141 para 105 mV com a sonda presa; no copo, 24 mV.</td></tr>
+<tr><td>O ruído vem da bomba em funcionamento</td><td><span class="nao">Descartada</span></td><td>Manobra 5: com a bomba desligada o espalhamento subiu para 272 mV.</td></tr>
+<tr><td>O ruído vem do conversor do ESP32 e da placa da sonda (relatório de 02/12)</td><td><span class="nao">Descartada como origem principal</span></td><td>Com o mesmo nó e a mesma fonte, o espalhamento foi de 24 mV no copo e de 150 mV no balde.</td></tr>
+<tr><td>Origem do ruído no balde</td><td><span class="aberta">Em aberto</span></td><td>Depende das condições elétricas do balde. Faltam os ensaios da Seção 9.</td></tr>
+</table>
+
+<h2>7. Conclusões</h2>
+<ol>
+<li><b>As duas sondas não podem medir ao mesmo tempo na mesma solução, da forma como estão ligadas.</b> Com a sonda de condutividade no balde, o pH lido fica de 1,7 a 3,3 acima do que o mesmo sensor lê sozinho.</li>
+<li><b>O deslocamento varia.</b> Com as duas sondas no balde, o nó leu entre 7,2 e 7,9 na madrugada, entre 8,5 e 9,5 depois das 5h45 e até 10,9 depois da manobra 7. Não há correção fixa que sirva.</li>
+<li><b>As leituras de pH gravadas com as duas sondas no mesmo reservatório não valem como pH da solução.</b> Isso inclui as usadas no relatório de redução de ruído de 02/12, quando as duas sondas já dividiam o reservatório.</li>
+<li><b>O filtro do servidor está correto no que faz</b>, mas trabalha sobre o que o nó entrega. Ele não corrige deslocamento nem calibração, e não pode ter causado o deslocamento: entrou no ar na tarde de 02/12, e o salto foi às 5h45 de 03/12, na tensão medida pelo próprio nó.</li>
+<li><b>A calibração do nó de pH erra de 0,25 a 0,5 pH para baixo</b>, conforme o líquido, tomando o medidor manual como referência.</li>
+<li><b>O ruído no balde é cerca de 6 vezes o do copo</b>, com ou sem a sonda de condutividade, e a origem não foi encontrada.</li>
+</ol>
+
+<h3>Causa provável do deslocamento: o sensor de condutividade ligado o tempo todo</h3>
+<p>O programa <code>06c</code> do projeto, para o mesmo sensor, alimenta o TDS Meter por um pino do ESP32 (GPIO 32) e o liga só durante a medida, cerca de 0,8 s a cada 10 s. A linha que faz isso traz o comentário <i>“o sensor ligado atrapalha a sonda de pH”</i>. O nó <code>teste/no13</code> usa o programa <code>06d</code>, criado em 01/12 para o ensaio de calibração da condutividade: nele o sensor é alimentado direto pelo pino de 3,3 V e fica ligado o tempo todo.</p>
+<p>A interferência, portanto, já era conhecida no projeto e estava contornada no <code>06c</code>; a proteção ficou de fora do <code>06d</code>. Se a montagem anterior usava o <code>06c</code>, isso explica por que as duas sondas conviviam antes e deixaram de conviver. Falta confirmar na montagem do <code>no13</code> onde o fio de alimentação do sensor está ligado, e repetir o ensaio com o sensor ligado só durante a medida (Seção 9).</p>
+
+<h3>Mecanismo (não medido)</h3>
+<p>O sensor de condutividade aplica tensão na solução pelos dois eletrodos da sonda. A sonda de pH mede uma tensão pequena, de 59 mV por unidade de pH, entre o bulbo e o eletrodo de referência, que também está em contato com a solução. Se os dois nós têm o terra em comum pela alimentação, a solução fecha um circuito entre eles e uma corrente passa pelo eletrodo de referência. Bastam de 120 a 200 mV a mais nesse eletrodo para deslocar a leitura em 2 a 3 pH. Isso é uma hipótese: mediu-se o efeito, não o caminho da corrente.</p>
+
+<h2>8. Limitações deste registro</h2>
+<ul>
+<li>As condições das manobras 2 a 5 e 8 foram medidas por um a quatro minutos (5 a 25 leituras). As medianas de espalhamento desses trechos são indicativas. Só os trechos das manobras 6 e 7 têm cerca de 20 minutos.</li>
+<li>As horas das manobras 4, 5 e 6 não foram anotadas no momento.</li>
+<li>O medidor manual deu uma leitura em cada líquido, sem conferência em tampão no dia.</li>
+<li>A água mineral tem poucos sais e segura mal o pH. A leitura do nó no copo ainda descia quando a sonda saiu, então o erro de 0,5 pH é aproximado.</li>
+<li>A sonda de pH foi presa em outro ponto do balde na manobra 4, e a posição em que a sonda de condutividade voltou na manobra 7 não foi anotada. A condutividade lida depois da volta (2.041 a 2.102 µS/cm) foi maior que a de antes da manobra 1 (1.690).</li>
+<li>Não se anotou como cada nó é alimentado, nem se o sensor de temperatura (<code>teste/no11</code>) está dentro do balde. A montagem do <code>no13</code> não foi conferida contra o programa.</li>
+</ul>
+
+<h2>9. Pendências e próximos passos</h2>
+<p>Lista como estava às 14h10. Os itens 1 e 2 foram feitos na tarde do mesmo dia e estão na Parte 2; o item 6 também foi corrigido lá, no texto da aba.</p>
+<ol>
+<li><b>Ligar o sensor de condutividade só durante a medida.</b> Conferir a montagem do <code>no13</code>, passar o fio de alimentação do TDS Meter do pino de 3,3 V para o GPIO 32 e gravar no nó um programa que o ligue só na hora da leitura, como o <code>06c</code>. Repetir a manobra 7 e ver se o pH fica onde estava.</li>
+<li><b>Leituras que coincidem.</b> Mesmo assim, uma leitura de pH que caia dentro do 0,8 s em que o sensor está ligado sai deslocada. São leituras isoladas, que o filtro do servidor descarta; conferir quantas aparecem.</li>
+<li><b>Fontes separadas.</b> Se o item 1 não bastar, alimentar o nó de pH por bateria externa ou por um carregador só dele e repetir o ensaio.</li>
+<li><b>Origem do ruído.</b> Com a sonda de pH sozinha no balde, por pelo menos 10 minutos em cada condição: nó de pH na bateria; sensor de temperatura fora do balde; bomba fora da tomada. Anotar a hora de cada manobra.</li>
+<li><b>Calibração.</b> Calibrar o nó de pH com os tampões 6,86 e 4,00, com a sonda sozinha, e conferir o medidor manual nos mesmos tampões.</li>
+<li><b>Documentos.</b> Corrigir o relatório de redução de ruído de 02/12 e o texto da aba do painel, que atribuem o ruído ao conversor do ESP32.</li>
+<li><b>Condutividade da horta.</b> Enquanto a sonda de condutividade estiver fora do balde, o painel mostra a condutividade do copo (147 µS/cm), não a da horta.</li>
+</ol>
+
+
+<h1 class="parte">Parte 2. A correção: sensor de condutividade ligado só na medida</h1>
+<div class="sub">Tarde de 03/12/2026, das 14h23 às 15h09 · nós <code>teste/no12</code> (pH) e <code>teste/no13</code> (condutividade)</div>
+
+<div class="resumo">
+<p><b>Resumo.</b> O nó da condutividade passou a ligar o sensor só durante a medida, a avisar o servidor antes de ligar e a medir a cada 13 s. O servidor passou a deixar fora do filtro do pH as leituras feitas no trecho avisado.</p>
+<ul>
+<li><b>O deslocamento sumiu.</b> Com as duas sondas no balde por 13 minutos, o pH lido ficou em 7,09; com a sonda de pH sozinha, uma hora antes, estava em 7,11. Com o sensor ligado o tempo todo, de manhã, ele tinha passado de 10.</li>
+<li><b>A espera de 0,8 s basta.</b> Na solução da horta, a saída do sensor chega a 99% do valor final em 0,2 s.</li>
+<li><b>Alimentar o sensor pelo GPIO 32 não muda a leitura.</b> A diferença para o pino de 3,3 V foi de 5 mV em 1,93 V (0,3%).</li>
+<li><b>O servidor descartou 11 de 76 leituras de pH</b> (14%), nunca duas seguidas.</li>
+<li><b>O ruído do pH continua igual</b>, e a medida a cada 10 ms mostrou de onde ele provavelmente vem: a saída do sensor traz o zumbido de 60 Hz da rede elétrica, captado pela água.</li>
+</ul>
+</div>
+
+<h2>11. O que se quis resolver e como</h2>
+<p>A Parte 1 mostrou que o sensor de condutividade, ligado o tempo todo, desloca a leitura do pH em 2 a 3 unidades quando as duas sondas estão na mesma solução. O programa <code>06c</code> do projeto já ligava o sensor só na medida, mas o <code>06d</code>, em uso no <code>no13</code>, não. A correção tem três partes, e cada uma existe por um motivo:</p>
+<table class="txt">
+<tr><th style="width:27%">O que muda</th><th style="width:25%">Onde</th><th>Por quê</th></tr>
+<tr><td>O sensor fica desligado e só é ligado durante a medida</td><td>Nó da condutividade: fio <code>+</code> do sensor no GPIO 32, em vez do 3V3</td><td>Desligado, o sensor não aplica tensão na solução. Ele passa a ficar ligado cerca de 1 s a cada 13 s.</td></tr>
+<tr><td>O nó avisa o servidor antes de ligar o sensor</td><td>Nó da condutividade: mensagem <code>tds-ligado</code>. Servidor: <code>src/interferencia.js</code></td><td>A leitura de pH que cair nesse segundo pode sair deslocada. Com o aviso, o servidor sabe qual é e não a usa na estimativa.</td></tr>
+<tr><td>A condutividade é medida a cada 13 s, e não a cada 10 s</td><td>Nó da condutividade</td><td>O nó do pH mede a cada 10 s. Com 10 s nos dois, a medida da condutividade cairia sempre no mesmo ponto do ciclo do pH: ou nunca atrapalharia, ou atrapalharia todas as leituras por horas. Com 13 s ela cai cada vez num ponto diferente.</td></tr>
+</table>
+<p>Como 13 e 10 não têm divisor comum, a posição da medida da condutividade dentro do ciclo do pH avança 3 s a cada vez e só se repete depois de 130 s. O trecho que o servidor descarta dura 2,15 s (o aviso mais as folgas), menos que os 3 s do avanço: por isso nunca caem duas leituras de pH seguidas.</p>
+
+<h2>12. O programa do nó da condutividade</h2>
+<p>O programa é o <code>06d_tds_esp32_telemetria_so_tds.ino</code>, do repositório <code>claudin-rob</code> (pasta <code>aula-agua/codigo</code>). Os trechos abaixo são os que mudaram.</p>
+
+<h3>12.1 Os ajustes</h3>
+<pre>const int PINO_TDS = 34;                       // saida A do sensor (ADC1: funciona com o Wi-Fi)
+const int PINO_ALIMENTACAO_TDS = 32;           // pino + do sensor
+const bool DESLIGAR_TDS_ENTRE_LEITURAS = true; // o sensor ligado atrapalha a sonda de pH
+const uint32_t ESPERA_TDS_LIGADO_MS = 800;     // tempo para a saida do sensor estabilizar
+const uint32_t AVISO_ANTES_DE_LIGAR_MS = 150;  // o aviso precisa chegar ao servidor antes
+// Tempo que o servidor deve considerar &quot;sensor ligado&quot;, contado do aviso: a antecedencia, a
+// espera e a medida (30 leituras a cada 5 ms), com folga.
+const uint32_t TEMPO_AVISADO_MS = AVISO_ANTES_DE_LIGAR_MS + ESPERA_TDS_LIGADO_MS + 200;
+const uint32_t INTERVALO_MS = 13000;           // 13 s: nao coincide com os 10 s do no do pH</pre>
+<table class="txt">
+<tr><th style="width:34%">Constante</th><th>O que faz</th></tr>
+<tr><td><code>PINO_ALIMENTACAO_TDS = 32</code></td><td>O pino que alimenta o sensor. Em nível alto ele entrega os 3,3 V; em nível baixo, 0 V. O sensor consome de 3 a 6 mA, que um pino do ESP32 fornece.</td></tr>
+<tr><td><code>DESLIGAR_TDS_ENTRE_LEITURAS</code></td><td>Com <code>true</code>, o sensor só é ligado na medida. Com <code>false</code>, fica ligado sempre, como no programa antigo (serve para comparar).</td></tr>
+<tr><td><code>ESPERA_TDS_LIGADO_MS = 800</code></td><td>Tempo entre ligar o sensor e começar a ler. A medida da Seção 14 mostrou que 0,2 s bastariam; os 0,8 s ficaram, com folga.</td></tr>
+<tr><td><code>AVISO_ANTES_DE_LIGAR_MS = 150</code></td><td>Antecedência do aviso. A mensagem precisa chegar ao servidor antes da leitura de pH que será atrapalhada.</td></tr>
+<tr><td><code>TEMPO_AVISADO_MS</code></td><td>O tempo que vai escrito no aviso: antecedência, espera e medida (30 amostras a cada 5 ms), com folga. Dá 1150 ms.</td></tr>
+<tr><td><code>INTERVALO_MS = 13000</code></td><td>Uma medida a cada 13 s.</td></tr>
+</table>
+
+<h3>12.2 A leitura: liga, espera, lê e desliga</h3>
+<pre>// Condutividade a 25 C, em uS/cm, pela curva do fabricante: o &quot;bruto&quot; que a calibracao corrige.
+// O sensor so fica ligado aqui dentro: liga, espera a saida estabilizar, le e desliga.
+// A ferramenta de calibracao (calibrar.py) tambem le por esta funcao.
+double condutividadeSemCalibrar() {
+  if (DESLIGAR_TDS_ENTRE_LEITURAS) {
+    digitalWrite(PINO_ALIMENTACAO_TDS, HIGH);
+    delay(ESPERA_TDS_LIGADO_MS);
+  }
+  double v = ultimaTensao = tensaoDoTds();
+  if (DESLIGAR_TDS_ENTRE_LEITURAS) digitalWrite(PINO_ALIMENTACAO_TDS, LOW);
+  if (v &lt; MENOR_TENSAO_V || v &gt; MAIOR_TENSAO_V) return NAN;   // sonda no ar ou fim da escala
+  double ce = 133.42 * v * v * v - 255.86 * v * v + 857.39 * v;
+  return ce / (1.0 + COEFICIENTE_DE_TEMPERATURA * (TEMPERATURA_DA_AGUA - 25.0));
+}</pre>
+<p>O liga e desliga fica dentro da função de leitura, e não no <code>loop()</code>, porque a ferramenta de calibração pela USB também lê o sensor por essa função. Assim o sensor nunca fica ligado fora de uma medida.</p>
+
+<h3>12.3 O laço principal: avisa, mede e publica</h3>
+<pre>void loop() {
+  calibracao.atender();                        // comandos da ferramenta de calibracao, pela USB
+  no.manter();                                 // Wi-Fi, broker, hora certa e fila
+  if (!no.aCada(INTERVALO_MS)) return;         // a cada 13 s, e so depois de acertar a hora
+
+  // Avisa ANTES de ligar: o servidor deixa de fora do filtro do pH as leituras deste trecho.
+  if (DESLIGAR_TDS_ENTRE_LEITURAS) {
+    no.publicar(&quot;tds-ligado&quot;, TEMPO_AVISADO_MS, &quot;ms&quot;);
+    delay(AVISO_ANTES_DE_LIGAR_MS);
+  }
+  double condutividade = calibracao.ler(&quot;condutividade&quot;);   // liga, espera, le e desliga
+  if (!isnan(ultimaTensao)) no.publicar(&quot;tensao&quot;, ultimaTensao, &quot;V&quot;);
+  if (isnan(condutividade) || condutividade &lt; 0 || condutividade &gt; 3000) {
+    Serial.printf(&quot;[ce] condutividade fora da faixa do sensor (%.3f V na saida; vale de %.2f a %.2f V): nao publicada.\n&quot;,
+                  ultimaTensao, MENOR_TENSAO_V, MAIOR_TENSAO_V);
+    return;
+  }
+  no.publicar(&quot;condutividade&quot;, condutividade, &quot;uS/cm&quot;);
+  no.publicar(&quot;tds&quot;, condutividade * FATOR_TDS, &quot;ppm&quot;);
+}</pre>
+<table class="txt">
+<tr><th style="width:42%">Linha</th><th>O que faz</th></tr>
+<tr><td><code>no.aCada(INTERVALO_MS)</code></td><td>Verdadeiro uma vez a cada 13 s, e só depois de o relógio do nó estar acertado pelo servidor.</td></tr>
+<tr><td><code>no.publicar("tds-ligado", TEMPO_AVISADO_MS, "ms")</code></td><td>O aviso: “a partir de agora, o sensor fica ligado por 1150 ms”. A hora da mensagem é a hora do aviso.</td></tr>
+<tr><td><code>delay(AVISO_ANTES_DE_LIGAR_MS)</code></td><td>Espera 0,15 s para o aviso chegar ao servidor.</td></tr>
+<tr><td><code>calibracao.ler("condutividade")</code></td><td>Chama a função da Seção 12.2 (liga, espera, lê, desliga) e aplica a reta de calibração.</td></tr>
+<tr><td><code>no.publicar("tensao", ...)</code> e as seguintes</td><td>Publicam a tensão, a condutividade e os sólidos dissolvidos, como antes.</td></tr>
+</table>
+
+<h3>12.4 A conferência ao ligar</h3>
+<pre>  pinMode(PINO_ALIMENTACAO_TDS, OUTPUT);
+  digitalWrite(PINO_ALIMENTACAO_TDS, DESLIGAR_TDS_ENTRE_LEITURAS ? LOW : HIGH);
+#if !SIMULAR_SENSORES
+  // Com o sensor desligado a saida A fica perto de 0 V. Se nao ficar, o + nao esta no GPIO 32.
+  delay(300);
+  if (DESLIGAR_TDS_ENTRE_LEITURAS &amp;&amp; tensaoDoTds() &gt; MENOR_TENSAO_V)
+    Serial.println(&quot;[ce] ATENCAO: o sensor parece ligado o tempo todo. O + esta no GPIO 32, e nao no 3V3?&quot;);
+#endif</pre>
+<p>Com o sensor desligado a saída fica em 0 V (o ESP32 lê 0,14 V, o piso do conversor). Se a leitura vier acima disso com o pino desligado, o fio <code>+</code> não está no GPIO 32, e o programa avisa no Monitor Serial. Foi esse o caso na primeira gravação (Seção 14).</p>
+
+<h2>13. O servidor: a leitura feita com o sensor ligado fica fora da estimativa</h2>
+<p>O servidor grava o aviso como qualquer leitura. Um módulo novo, <code>servidor/src/interferencia.js</code>, guarda os trechos avisados e responde se uma leitura caiu dentro de algum deles.</p>
+
+<h3>13.1 A regra e as folgas</h3>
+<pre>// Para cada grandeza filtrada, o marcador que a atrapalha e as folgas:
+//   antesMs   folga antes do aviso, para a diferença entre os relógios dos nós;
+//   depoisMs  folga depois do fim avisado: a medida de pH leva 0,15 s e a hora
+//             dela é a do fim da medida; o resto é diferença de relógio e o
+//             tempo de a sonda de pH voltar ao normal.
+export const INTERFERENCIAS = Object.freeze({
+  ph: Object.freeze({ marcador: &#x27;tds-ligado&#x27;, antesMs: 300, depoisMs: 700 }),
+});
+
+// Grandezas que são marcadores, e não medidas.
+export const MARCADORES = new Set(Object.values(INTERFERENCIAS).map((r) =&gt; r.marcador));</pre>
+<p>Uma leitura de pH feita no instante <i>t</i> é descartada se existe um aviso do mesmo projeto com</p>
+<p class="formula">hora do aviso − 300 ms ≤ <i>t</i> ≤ hora do aviso + duração avisada + 700 ms.</p>
+<p>As folgas cobrem a diferença entre os relógios dos dois nós, que são acertados pelo servidor a cada 15 minutos, e a duração da própria medida de pH (0,15 s, com a hora marcada no fim).</p>
+
+<h3>13.2 Os trechos avisados</h3>
+<pre>export function criarJanelas({ guardarMs = 5 * 60 * 1000 } = {}) {
+  let janelas = []; // { inicio, fim }, em ordem de chegada
+
+  return {
+    // Aviso recebido: o sensor fica ligado de t até t + duracaoMs.
+    registrar(t, duracaoMs) {
+      if (!Number.isFinite(t) || !(duracaoMs &gt; 0)) return;
+      janelas.push({ inicio: t, fim: t + Math.min(duracaoMs, MAIOR_DURACAO_MS) });
+      const limite = t - guardarMs;
+      if (janelas[0].fim &lt; limite) janelas = janelas.filter((j) =&gt; j.fim &gt;= limite);
+    },
+    // A leitura feita em t caiu num trecho avisado (com as folgas da regra)?
+    cobre(t, { antesMs, depoisMs }) {
+      return janelas.some((j) =&gt; t &gt;= j.inicio - antesMs &amp;&amp; t &lt;= j.fim + depoisMs);
+    },
+    get quantas() {
+      return janelas.length;
+    },
+  };
+}
+
+// Para o histórico: devolve a função descartar(t) de uma série inteira, a partir</pre>
+<p><code>registrar</code> guarda cada aviso como um trecho de início e fim. Uma duração absurda é limitada a 10 s, para que um nó com defeito não esconda o pH inteiro. <code>cobre</code> responde se uma leitura caiu em algum trecho.</p>
+
+<h3>13.3 No filtro: pular a leitura</h3>
+<pre>// Leitura descartada: não entra na estimativa, na medida do ruído nem no
+// detector de degrau. O tempo que passou é contado na próxima leitura aceita.
+// Antes da primeira leitura aceita não há estimativa a devolver.
+function pular(t, valor) {
+  if (x === null || t &lt;= tAnterior) return null;
+  return resposta(t, valor, false, true);
+}</pre>
+<p>A leitura pulada não entra na estimativa, na medida do ruído nem no detector de degrau. A resposta traz a estimativa que já existia e a marca <code>descartada</code>. A leitura bruta continua gravada no banco.</p>
+
+<h3>13.4 Na chegada de cada mensagem</h3>
+<pre>// O aviso chega antes de o sensor ligar: quando a leitura atrapalhada
+// chegar, o trecho já está registrado.
+if (MARCADORES.has(m.grandeza)) janelasDe(m.projeto, m.grandeza).registrar(m.t, m.valor);
+if (GRANDEZAS_FILTRADAS.has(m.grandeza)) {
+  // Leitura fora de ordem (da fila do nó) não entra no filtro ao vivo: ele
+  // devolve null. No histórico ela aparece, porque o banco a põe no lugar.
+  const filtro = filtroDa(m);
+  const filtrada = interferida(m) ? filtro.pular(m.t, m.valor) : filtro.atualizar(m.t, m.valor);
+  if (filtrada) io.emit(&#x27;filtrada&#x27;, { projeto: m.projeto, no: m.no, grandeza: m.grandeza, ...filtrada });
+}</pre>
+<p>O histórico e o CSV usam a mesma regra: o servidor busca no banco os avisos do período e refaz o filtro com eles. Na aba “pH com redução de ruído” a leitura descartada aparece como uma cruz, e o CSV ganhou a coluna <code>descartada</code>. O módulo tem 6 testes automáticos; os 44 testes do servidor passam.</p>
+
+<h2>14. Ensaios da correção</h2>
+
+<div class="entrada">
+<h3><span class="hora">14h23 a 14h36</span>Diagnóstico pela serial: o fio <code>+</code> ainda no 3V3 e o zumbido de 60 Hz</h3>
+<p><b class="rot">Feito.</b> O ESP32 do <code>no13</code> foi ligado à USB do computador do servidor. Foi gravado nele um programa de diagnóstico (<code>06e_tds_tempo_de_resposta.ino</code>), que liga o sensor pelo GPIO 32, anota a saída e desliga.</p>
+<p><b class="rot">Observado.</b> Com o GPIO 32 desligado o sensor continuava respondendo: o fio <code>+</code> estava no 3V3, como previsto pelo programa <code>06d</code> antigo. Lida a cada 10 ms, a saída não era estável: ia de 142 a cerca de 1.000 mV, num desenho que se repetia a cada 50 ms. Ligado à USB do computador, a posição da sonda nesse momento não foi anotada.</p>
+<p><b class="rot">Leitura.</b> Uma oscilação de 60 Hz lida 100 vezes por segundo aparece como se tivesse 40 Hz, e foi essa a frequência medida (39,9 Hz, com correlação de 0,96 entre leituras afastadas de 50 ms). É o zumbido da rede elétrica, captado pela sonda. Os programas dos nós já tiram a média de 30 amostras em 150 ms, que são 9 ciclos da rede, e por isso a leitura publicada não o mostra. O programa de diagnóstico passou a anotar médias de 50 ms, que são 3 ciclos.</p>
+</div>
+
+<div class="entrada">
+<h3><span class="hora">14h40</span>Fio <code>+</code> no GPIO 32; resposta do sensor na água mineral</h3>
+<p><b class="rot">Feito.</b> O fio <code>+</code> do sensor passou do 3V3 para o pino D32. Sonda parada no copo de água mineral.</p>
+<p><b class="rot">Observado.</b> Com o pino desligado a saída ficou em 142 mV, o piso do conversor do ESP32. Com o pino ligado subiu para 161 mV e estabilizou em 0,25 s. Ao desligar, voltou ao piso em menos de 0,1 s.</p>
+<p><b class="rot">Leitura.</b> O programa passou a ligar e desligar o sensor de fato. A água mineral tem pouca condutividade e a saída fica colada no piso do conversor: não serve para medir o tempo de resposta.</p>
+</div>
+
+<div class="entrada">
+<h3><span class="hora">14h46</span>Resposta do sensor na solução da horta</h3>
+<p><b class="rot">Feito.</b> A sonda foi posta num copo com solução tirada do balde, parada, com o ESP32 ainda na USB.</p>
+<p><b class="rot">Observado.</b> Média de 3 ciclos, depois de a sonda se acomodar: 0,90 V aos 0,05 s, 1,78 V aos 0,1 s, 1,97 V aos 0,2 s, 1,96 V aos 0,8 s e 1,96 V entre 2 e 3 s (Figura 5). Ao desligar, 0,66 V depois de 0,1 s e 0,24 V depois de 1 s. Dentro de cada janela de 50 ms a saída ainda variava cerca de 145 mV entre a menor e a maior amostra.</p>
+<p><b class="rot">Leitura.</b> A saída chega a 99% do valor final em 0,2 s. Os 0,8 s de espera do programa são quatro vezes isso. A descida é mais lenta que a subida, o que justifica a folga depois do fim avisado. A variação dentro da janela é o zumbido de 60 Hz, também presente na solução.</p>
+</div>
+<figure><img src="figuras/f5-resposta-do-sensor.png" alt="Saída do sensor ao ligar e ao desligar">
+<figcaption>Figura 5. Saída do sensor de condutividade ao ser ligado (em 0 s) e desligado (em 3 s), na solução da horta e na água mineral.</figcaption></figure>
+
+<div class="entrada">
+<h3><span class="hora">14h47 a 14h49</span>Alimentação pelo 3V3 e pelo GPIO 32</h3>
+<p><b class="rot">Feito.</b> Sem mexer na sonda nem no copo, o fio <code>+</code> foi do D32 para o 3V3, ficou cerca de 30 s e voltou para o D32. A calibração da condutividade tinha sido feita com o sensor no 3V3.</p>
+<p><b class="rot">Observado.</b> No GPIO 32, antes: de 1,948 a 1,955 V. No 3V3: de 1,932 a 1,934 V. No GPIO 32, depois: de 1,921 a 1,928 V (Figura 6). A leitura caiu devagar durante todo o ensaio, 2,5 mV por ciclo. Em todos os ciclos no GPIO 32, a leitura aos 0,8 s e a leitura estável diferiram em no máximo 4 mV.</p>
+<p><b class="rot">Leitura.</b> Descontada a queda, a leitura no 3V3 ficou 5 mV abaixo da do GPIO 32, ou 0,3%. É menos que a variação entre ciclos vizinhos. A reta de calibração continua valendo. São só 2 ciclos no 3V3; a queda lenta é provavelmente a solução mudando de temperatura no copo.</p>
+</div>
+<figure><img src="figuras/f6-3v3-e-gpio32.png" alt="Saída do sensor alimentado pelo GPIO 32 e pelo 3V3">
+<figcaption>Figura 6. Saída estável do sensor em cada ciclo de medida, com o fio de alimentação no GPIO 32 e no 3V3.</figcaption></figure>
+
+<div class="entrada">
+<h3><span class="hora">14h56</span>Ensaio final: as duas sondas no balde, sensor ligado só na medida</h3>
+<p><b class="rot">Feito.</b> O programa definitivo foi gravado no <code>no13</code>. O nó voltou para o balde, com a fonte dele, e a sonda de condutividade entrou na solução às 14h56min08, junto com a de pH (presa, bomba ligada). Nada foi mexido até 15h09.</p>
+<p><b class="rot">Observado no pH.</b> Em 76 leituras (13 minutos), o pH lido teve mediana de 7,09, e a estimativa do filtro ficou entre 7,09 e 7,13. Com a sonda de pH sozinha no balde, das 14h10 às 14h42, a mediana tinha sido 7,11 (192 leituras). O filtro não marcou nenhum degrau (Figura 7).</p>
+<p><b class="rot">Observado no descarte.</b> O nó publicou 58 avisos, um a cada 13,0 s. O servidor descartou 11 leituras de pH (14%, uma em cada 7), nunca duas seguidas. As descartadas tiveram mediana 0,05 pH acima das aceitas; a mais afastada ficou a 0,31 (Figura 8). 6 leituras foram feitas com o sensor ligado, e todas foram descartadas.</p>
+<p><b class="rot">Observado na condutividade.</b> 1.931 µS/cm de mediana (58 leituras, de 1.882 a 1.947), com 2,01 V na saída do sensor.</p>
+<p><b class="rot">Observado no ruído.</b> Espalhamento de 224 mV de mediana, contra 208 mV com a sonda de pH sozinha; ruído de uma leitura de 0,16 pH, contra 0,14.</p>
+<p><b class="rot">Observado logo depois de o sensor desligar.</b> As 23 leituras aceitas nos 4 s seguintes ao trecho descartado tiveram mediana de 7,02; as outras 42 aceitas, 7,10. Uma leitura aceita saiu longe das outras: 8,14 às 15h06min33, 2,0 s depois do aviso, com espalhamento de 790 mV. A estimativa do filtro ficou em 7,11.</p>
+<p><b class="rot">Leitura.</b> Com o sensor de condutividade ligado só na medida, o pH lido com as duas sondas no balde é o mesmo da sonda de pH sozinha. As leituras que pegaram o sensor ligado não saíram deslocadas de forma visível: o efeito de 1 s de sensor ligado é muito menor que o do sensor sempre ligado, que de manhã levou minutos para chegar a 3 pH. O descarte, portanto, age como proteção, e não como a correção principal. O ruído não mudou.</p>
+<p>Há um sinal fraco de efeito logo depois de o sensor desligar: as leituras desses segundos ficaram 0,08 pH abaixo das outras, e a leitura afastada caiu nesse trecho. Com 23 leituras e ruído de 0,16 pH por leitura, a diferença é de cerca de dois erros-padrão: não dá para afirmar. Um ensaio mais longo decide se a folga depois do aviso deve aumentar.</p>
+</div>
+<figure><img src="figuras/f7-antes-e-depois-da-correcao.png" alt="pH e tensão do nó da condutividade antes e depois da correção">
+<figcaption>Figura 7. O pH lido das 13h20 às 15h09. Na primeira faixa cinza o sensor de condutividade estava no balde e ligado o tempo todo; na segunda, no balde e ligado só na medida. Entre as duas, a tensão do nó da condutividade mostra os ensaios feitos com a sonda num copo, fora do balde.</figcaption></figure>
+<figure><img src="figuras/f8-ph-por-fase.png" alt="pH lido conforme o instante no ciclo do sensor de condutividade">
+<figcaption>Figura 8. Cada leitura de pH do ensaio final, pelo tempo entre o aviso do nó da condutividade e a leitura. A faixa roxa é onde a leitura de pH foi feita com o sensor ligado; a cinza, o trecho que o servidor descarta.</figcaption></figure>
+
+<h2>15. Resultado da correção</h2>
+<table class="txt">
+<tr><th style="width:40%">Pergunta</th><th style="width:14%">Resposta</th><th>Medida</th></tr>
+<tr><td>Ligar o sensor só na medida acaba com o deslocamento do pH?</td><td><span class="sim">Sim</span></td><td>pH de 7,09 com as duas sondas no balde e de 7,11 com a de pH sozinha. Com o sensor sempre ligado: de 8,5 a 10,9.</td></tr>
+<tr><td>A espera de 0,8 s basta para o sensor responder?</td><td><span class="sim">Sim</span></td><td>99% do valor final em 0,2 s, na solução da horta.</td></tr>
+<tr><td>Os 3,3 V de um pino do ESP32 bastam para alimentar o sensor?</td><td><span class="sim">Sim</span></td><td>Diferença de 0,3% para o pino de 3,3 V.</td></tr>
+<tr><td>A leitura de pH feita com o sensor ligado sai errada?</td><td><span class="aberta">Não se viu</span></td><td>6 leituras nessa condição, com mediana a 0,05 pH das outras. São poucas; o descarte fica como proteção.</td></tr>
+<tr><td>A condutividade continua certa?</td><td><span class="aberta">Parece</span></td><td>1.931 µS/cm no balde. Às 14h, com o sensor sempre ligado, lia de 2.041 a 2.102, e às 12h50, 1.690: a leitura muda com a posição da sonda, e o valor não foi conferido com o medidor manual.</td></tr>
+</table>
+
+<h3>O que a correção custa</h3>
+<ul>
+<li>O servidor deixa de usar cerca de uma leitura de pH em cada 7. A estimativa do filtro não perde qualidade visível: a faixa de 95% ficou em ±0,05 pH.</li>
+<li>A condutividade passa a ter uma leitura a cada 13 s, e não a cada 10 s. É a única exceção ao intervalo padrão do catálogo de tópicos.</li>
+<li>O nó da condutividade publica uma mensagem a mais por medida.</li>
+</ul>
+
+<h3>O que continua em aberto</h3>
+<ul>
+<li><b>O ruído do pH no balde.</b> O zumbido de 60 Hz visto na saída do sensor de condutividade é o principal suspeito: o balde tem a bomba ligada à tomada. Falta medir a sonda de pH a cada 10 ms no balde e repetir com a bomba fora da tomada.</li>
+<li><b>A calibração do pH</b>, que erra de 0,25 a 0,5 para baixo (Parte 1).</li>
+<li><b>Um ensaio longo.</b> Este durou 13 minutos. Vale conferir em 24 horas se o pH se mantém, quantas leituras são descartadas e se as leituras feitas logo depois de o sensor desligar saem mesmo um pouco abaixo das outras. Se saírem, a folga <code>depoisMs</code> do servidor deve aumentar.</li>
+<li><b>A condutividade contra o medidor manual</b>, com o sensor já ligado pelo GPIO 32.</li>
+<li><b>O nó <code>horta/no1</code></b>, que lê o pH e a condutividade no mesmo ESP32, não foi ensaiado. Nele o próprio programa lê o pH com o sensor de condutividade desligado.</li>
+</ul>
+
+
+<h2>16. Arquivos</h2>
+<table class="txt">
+<tr><th style="width:44%">Arquivo</th><th>Conteúdo</th></tr>
+<tr><td><code>dados/leituras-no12.csv</code>, <code>-no13.csv</code>, <code>-no11.csv</code></td><td>Parte 1: leituras do pH, da condutividade e da temperatura, de 23h10 de 02/12 às 14h10 de 03/12</td></tr>
+<tr><td><code>dados/filtrado-no12-ph.csv</code></td><td>Parte 1: estimativa do filtro do servidor</td></tr>
+<tr><td><code>dados/saida-tds-a-cada-10ms-fio-no-3v3.txt</code></td><td>Parte 2: saída do sensor lida a cada 10 ms (o zumbido de 60 Hz)</td></tr>
+<tr><td><code>dados/resposta-tds-agua-mineral.txt</code>, <code>-solucao-da-horta.txt</code></td><td>Parte 2: tempo de resposta do sensor, pelo programa <code>06e</code></td></tr>
+<tr><td><code>dados/resposta-tds-3v3-e-gpio32.txt</code></td><td>Parte 2: a troca do fio de alimentação entre o GPIO 32 e o 3V3</td></tr>
+<tr><td><code>dados/correcao-leituras-no12.csv</code>, <code>-no13.csv</code></td><td>Parte 2: leituras do ensaio final, com os avisos <code>tds-ligado</code></td></tr>
+<tr><td><code>dados/correcao-filtrado-no12-ph.csv</code></td><td>Parte 2: estimativa do filtro, com a coluna <code>descartada</code></td></tr>
+<tr><td><code>analise.py</code>, <code>analise_correcao.py</code></td><td>Medem cada condição e desenham as figuras das Partes 1 e 2</td></tr>
+<tr><td><code>gerar_caderno.py</code>, <code>parte2.py</code></td><td>Escrevem este caderno com os números das análises e os trechos dos programas</td></tr>
+</table>
+<p>Os arquivos estão em <code>validacao/interferencia-ph-condutividade-2026-12-03/</code>, no repositório <code>telemetria-cria</code>. Os programas do nó da condutividade estão no repositório <code>claudin-rob</code>, em <code>aula-agua/codigo/</code>: <code>06d_tds_esp32_telemetria_so_tds</code> (o do nó), <code>06c_tds_esp32_telemetria</code> (com termômetro, com a mesma mudança) e <code>06e_tds_tempo_de_resposta</code> (o diagnóstico). O aviso <code>tds-ligado</code> está descrito em <code>mqtt/catalogo-topicos.md</code>, seção 4.4.</p>
+
+</body></html>

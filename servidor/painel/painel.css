@@ -10,6 +10,7 @@
   --online: #1a7f37;
   --offline: #b42318;
   --neutro: #6b7785;
+  --bruto: #b86e00;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color-scheme: light dark;
 }
@@ -25,6 +26,7 @@
     --online: #3fb950;
     --offline: #f47067;
     --neutro: #8b98a5;
+    --bruto: #d9822b;
   }
 }
 
@@ -252,4 +254,126 @@ select,
   height: 64px;
   width: auto;
   max-width: 100%;
+}
+
+/* Abas entre as páginas do painel. */
+.abas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--borda);
+}
+.abas a {
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+  color: var(--texto-suave);
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+.abas a[aria-current='page'] {
+  background: var(--cartao);
+  border-color: var(--borda);
+  color: var(--texto);
+  font-weight: 600;
+  margin-bottom: -1px;
+}
+
+/* Página do pH com redução de ruído (ph.html). */
+.resumo-filtro {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.resumo-filtro .grandeza {
+  background: var(--cartao);
+}
+.resumo-filtro .principal .numero {
+  font-size: 2.2rem;
+}
+.resumo-filtro .nota {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+.cartao-grafico {
+  background: var(--cartao);
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 16px;
+}
+.cartao-grafico h2 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+.legenda li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.legenda .marca {
+  display: inline-block;
+  width: 18px;
+  height: 0;
+  border-top: 2px solid var(--linha);
+}
+.legenda .marca.pontos {
+  width: 6px;
+  height: 6px;
+  border: none;
+  border-radius: 50%;
+  background: var(--bruto);
+}
+.legenda .marca.faixa {
+  height: 10px;
+  border: none;
+  background: var(--linha);
+  opacity: 0.22;
+}
+.legenda .marca.descartada {
+  width: auto;
+  height: auto;
+  border: none;
+  color: var(--neutro);
+  font-weight: bold;
+  line-height: 1;
+}
+.legenda .marca.degrau {
+  width: 0;
+  height: 0;
+  border: 5px solid transparent;
+  border-top: none;
+  border-bottom: 9px solid var(--texto);
+}
+.grafico-grande {
+  position: relative;
+  height: min(52vh, 420px);
+  min-height: 260px;
+}
+.explicacao {
+  max-width: 78ch;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--texto);
+}
+.explicacao h2 {
+  font-size: 1rem;
+  margin: 0 0 6px;
+}
+.explicacao p {
+  margin: 0 0 8px;
 }

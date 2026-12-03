@@ -146,6 +146,22 @@ Livre para as oficinas e para o teste de reuso: qualquer nó e qualquer grandeza
 
 O nó `no99` é reservado ao autoteste do instalador do servidor (`servidor/base/instalar.sh`), que publica uma leitura em `cria/teste/no99/temperatura` e tenta, sem sucesso, publicar em `cria/horta/no99/temperatura`.
 
+### 4.4 O aviso `tds-ligado`: sensor que atrapalha os outros
+
+O sensor de condutividade (TDS Meter) aplica tensão na solução. Enquanto está ligado, a sonda de pH que está na mesma água lê de 2 a 3 unidades acima (`validacao/interferencia-ph-condutividade-2026-12-03/`). Por isso o nó da condutividade liga o sensor só durante a medida e, **antes de ligar**, publica um aviso:
+
+| Tópico | Unidade | Significado |
+| --- | --- | --- |
+| `cria/{projeto}/{no}/tds-ligado` | `ms` | "A partir do `t` desta mensagem, o sensor de condutividade fica ligado por `valor` milissegundos" |
+
+Regras do aviso:
+
+- **É publicado antes de ligar o sensor**, com pelo menos 150 ms de antecedência, para chegar ao servidor antes da leitura de pH que será atrapalhada.
+- **O `valor` cobre o trecho inteiro**: a antecedência, a espera para o sensor responder e a medida, com folga. Nos sketches `06c` e `06d` são 1150 ms.
+- **O nó que publica o aviso mede a cada 13 s, e não a cada 10 s.** Com 10 s nos dois nós, a medida da condutividade cairia sempre no mesmo ponto do ciclo do pH: ou nunca atrapalharia, ou atrapalharia todas as leituras por horas. Com 13 s ela cai cada vez num ponto diferente e atrapalha cerca de uma leitura de pH em cada seis, nunca duas seguidas. É a única exceção ao intervalo padrão da seção 2.
+- **O servidor grava o aviso como qualquer leitura** e o usa no filtro do pH (`servidor/src/interferencia.js`): a leitura de pH do mesmo projeto feita no trecho avisado não entra na estimativa e sai marcada como descartada na aba do pH e no CSV. A leitura bruta continua gravada no banco.
+- Um nó que lê o pH e a condutividade no mesmo ESP32, como o `horta/no1`, não precisa do aviso: o próprio programa lê o pH com o sensor de condutividade desligado.
+
 ## 5. Como acrescentar uma grandeza ou um projeto
 
 - **Grandeza ou nó novo num projeto que já existe.** Abra um pull request que acrescenta a linha na tabela do projeto. O servidor não muda: ele assina `cria/#` e passa a gravar e a mostrar sozinho qualquer grandeza que siga este catálogo.

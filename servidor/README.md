@@ -39,10 +39,12 @@ npm test
 | `src/estado.js` | Estado de cada nó na memória: status, último valor, perda estimada |
 | `src/publicador-http.js` | Publica no broker as leituras recebidas pela rota HTTP |
 | `src/csv.js` | Formata as leituras em CSV. Coberto por testes |
+| `src/filtro.js` | Redução de ruído de uma série (filtro de Kalman com medida do ruído, corte de picos e detector de degrau), usada no pH. Funções puras, cobertas por testes |
+| `src/interferencia.js` | Trechos em que um sensor avisou que ia atrapalhar os outros (o aviso `tds-ligado` do nó da condutividade): o filtro do pH pula as leituras desses trechos. Funções puras, cobertas por testes |
 | `src/imagens.js` | Guarda e lista as fotos da câmera da horta. Coberto por testes |
 | `src/config.js` | Lê o `.env` |
 | `src/validacao.js` | Cálculos dos seis critérios de aceitação e montagem do relatório. Coberto por testes |
-| `painel/` | O painel: HTML, CSS e JavaScript, sem etapa de compilação. `painel.css` é o perfil de aparência padrão; `retro.css`, o perfil retrô (letreiro em tela CRT) |
+| `painel/` | O painel: HTML, CSS e JavaScript, sem etapa de compilação. `painel.css` é o perfil de aparência padrão; `retro.css`, o perfil retrô (letreiro em tela CRT). `ph.html` e `ph.js` são a aba "pH com redução de ruído" |
 | `ferramentas/no-simulado.js` | O nó simulado (`npm run simulador`) |
 | `ferramentas/verificar-disponibilidade.js` | Consulta o `/saude` periodicamente para o critério de disponibilidade (`npm run disponibilidade`) |
 | `ferramentas/gerar-relatorio-validacao.js` | Gera `validacao/relatorio-validacao.md` (`npm run relatorio`) |
@@ -59,6 +61,9 @@ O roteiro do teste de aceitação, com o uso das duas ferramentas de validação
 | `GET /api/nos` | Lista dos nós com status, último valor de cada grandeza e perda estimada |
 | `GET /api/historico?projeto=&no=&grandeza=&minutos=60` | Pontos de uma grandeza (até 1440 minutos), para os gráficos |
 | `GET /api/exportar.csv?horas=24&formato=br` | As leituras do período em CSV, agrupadas por série (projeto, nó, grandeza) e, dentro de cada uma, em ordem de hora. Filtros opcionais: `projeto`, `no` e `grandeza`. `formato=br` (padrão) usa ponto e vírgula e vírgula decimal; `formato=internacional` usa vírgula e ponto decimal. Até 744 horas (31 dias). Uma exportação por vez: um pedido durante outra recebe 429 |
+| `GET /ph.html` | A aba "pH com redução de ruído": leituras do nó, estimativa do filtro, faixa de 95% e leituras descartadas (feitas com o sensor de condutividade ligado). Com `?minutos=60`, `360` ou `1440`, abre nesse período; com `?no=teste/no12`, nesse nó |
+| `GET /api/filtrado?projeto=&no=&grandeza=ph&minutos=60` | As leituras do período (até 1440 minutos) passadas pelo filtro de `src/filtro.js`: `{ parametros, interferencia, leituras, descartadas, passo, pontos }`, com `t`, `bruto`, `filtrado`, `incerteza`, `ruido`, `degrau` e `descartada` em cada ponto. `incerteza` e `ruido` são desvios-padrão. `descartada` marca a leitura que caiu num trecho avisado por `tds-ligado` (`src/interferencia.js`): ela não entrou na estimativa. Períodos longos vêm com um ponto a cada `passo` leituras (no máximo 1500 pontos). Só vale para as grandezas de `PARAMETROS_POR_GRANDEZA`; para as outras, 400 |
+| `GET /api/filtrado.csv?projeto=&no=&grandeza=ph&minutos=60&formato=br` | A mesma série em CSV, com todas as leituras do período e a coluna `descartada` (1 ou 0) |
 | `POST /api/leituras` | Recebe leituras das placas Arduino (veja abaixo) |
 | `POST /api/imagens/:no` | Recebe uma foto da câmera da horta (veja abaixo) |
 | `GET /api/imagens?projeto=&no=&limite=50` | As fotos mais novas de um nó, da mais nova para a mais antiga, com a URL de cada uma |
@@ -114,6 +119,7 @@ O broker confere a senha antes de o servidor receber a imagem. A foto fica em `I
 | `nos` | servidor → painel | `{ agora, nos }`: a hora do servidor e a lista dos nós, igual a `/api/nos`. Enviado ao conectar |
 | `no` | servidor → painel | Um nó cujo status mudou, ou cuja perda estimada mudou (no máximo a cada 5 s) |
 | `leitura` | servidor → painel | Uma leitura: `projeto`, `no`, `grandeza`, `valor`, `unidade`, `seq`, `boot`, `t`, `fila` |
+| `filtrada` | servidor → painel | Uma leitura de grandeza com redução de ruído (o pH), já com a estimativa: `projeto`, `no`, `grandeza`, `t`, `bruto`, `filtrado`, `incerteza`, `ruido`, `degrau`, `descartada` |
 | `desenhado` | painel → servidor | `projeto`, `no`, `grandeza` e `t` de um ponto que acabou de aparecer na tela |
 
 O painel usa a hora do servidor para escrever "última leitura há X s" e corta o gráfico pela hora dos próprios dados. Um celular com o relógio errado mostra o mesmo que os outros.

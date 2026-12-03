@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>pH com redução de ruído · Telemetria do Espaço CRIA</title>
+    <link rel="stylesheet" href="painel.css" />
+    <link rel="stylesheet" href="retro.css" />
+    <script>
+      // O mesmo perfil de aparência da página principal (veja index.html).
+      (() => {
+        let perfil = new URLSearchParams(location.search).get('perfil');
+        try {
+          perfil ??= localStorage.getItem('perfil');
+        } catch {}
+        if (perfil === 'retro') document.documentElement.dataset.perfil = perfil;
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="logos" aria-label="Instituições do projeto">
+      <img src="logos/cria.png" alt="Espaço CRIA" width="250" height="160" />
+      <img src="logos/ete.png" alt="ETE Epitácio Pessoa" width="258" height="160" />
+      <img src="logos/nct.png" alt="NCT: Núcleo de Estudos em Ciências e Tecnologia" width="146" height="160" />
+      <img src="logos/facepe.png" alt="FACEPE: Fundação de Amparo à Ciência e Tecnologia do Estado de Pernambuco" width="467" height="160" />
+    </div>
+
+    <header class="topo">
+      <div>
+        <h1>Rede de Telemetria do Espaço CRIA</h1>
+        <p class="subtitulo">ETE Epitácio Pessoa · pH da solução, com o ruído das leituras reduzido</p>
+      </div>
+      <div class="topo-direita">
+        <label class="perfil">
+          Aparência
+          <select id="perfil">
+            <option value="padrao" selected>padrão</option>
+            <option value="retro">retrô (tela CRT)</option>
+          </select>
+        </label>
+        <p id="conexao" class="conexao" data-estado="conectando">Conectando ao servidor...</p>
+      </div>
+    </header>
+
+    <nav class="abas" aria-label="Páginas do painel">
+      <a href="index.html">Todos os nós</a>
+      <a href="ph.html" aria-current="page">pH com redução de ruído</a>
+    </nav>
+
+    <section class="exportar" aria-label="Série mostrada">
+      <label>
+        Nó
+        <select id="serie"></select>
+      </label>
+      <label>
+        Período
+        <select id="periodo">
+          <option value="60" selected>última hora</option>
+          <option value="360">últimas 6 horas</option>
+          <option value="1440">últimas 24 horas</option>
+        </select>
+      </label>
+      <label>
+        Formato
+        <select id="formato">
+          <option value="br" selected>planilha em português (;)</option>
+          <option value="internacional">internacional (,)</option>
+        </select>
+      </label>
+      <a id="baixar" class="botao" download>Baixar em CSV</a>
+    </section>
+
+    <p id="vazio" class="vazio" hidden>Nenhum nó publicou pH ainda.</p>
+
+    <main id="conteudo" hidden>
+      <section class="resumo-filtro" aria-label="Valores atuais">
+        <div class="grandeza principal">
+          <h3 class="grandeza-nome">pH estimado</h3>
+          <p class="valor"><span id="estimado" class="numero">--</span> <span id="faixa" class="unidade"></span></p>
+          <p class="nota">estimativa do filtro e faixa de 95%</p>
+        </div>
+        <div class="grandeza">
+          <h3 class="grandeza-nome">Última leitura do nó</h3>
+          <p class="valor"><span id="bruto" class="numero">--</span></p>
+          <p id="quando" class="nota"></p>
+        </div>
+        <div class="grandeza">
+          <h3 class="grandeza-nome">Ruído de uma leitura</h3>
+          <p class="valor"><span id="ruido" class="numero">--</span> <span class="unidade">pH</span></p>
+          <p class="nota">desvio-padrão, medido nos últimos 15 min</p>
+        </div>
+        <div class="grandeza">
+          <h3 class="grandeza-nome">Redução do ruído</h3>
+          <p class="valor"><span id="reducao" class="numero">--</span> <span class="unidade">vezes</span></p>
+          <p class="nota">ruído de uma leitura ÷ incerteza da estimativa</p>
+        </div>
+      </section>
+
+      <section class="cartao-grafico">
+        <h2 id="titulo-grafico">pH</h2>
+        <ul class="legenda" aria-label="Legenda">
+          <li><span class="marca pontos"></span>leituras do nó</li>
+          <li><span class="marca"></span>estimativa do filtro</li>
+          <li><span class="marca faixa"></span>faixa de 95% da estimativa</li>
+          <li><span class="marca degrau"></span>degrau detectado</li>
+          <li><span class="marca descartada">×</span>leitura descartada (sensor de condutividade ligado)</li>
+        </ul>
+        <p id="descartadas" class="nota"></p>
+        <div class="grafico-grande"><canvas id="grafico"></canvas></div>
+      </section>
+
+      <section class="explicacao">
+        <h2>Como ler</h2>
+        <p>
+          Cada ponto é uma leitura do nó, feita a cada 10 segundos. As leituras se espalham em torno do valor da
+          solução porque a medida tem ruído, que no reservatório é bem maior que num copo parado. A linha é a
+          estimativa do filtro: uma
+          média que se corrige a cada leitura e pesa mais ou menos a leitura nova conforme o ruído medido naquele
+          momento (filtro de Kalman).
+        </p>
+        <p>
+          A faixa em torno da linha é onde o valor medido pelo sensor deve estar em 95% do tempo. Uma leitura
+          isolada muito diferente das outras quase não move a linha. Quando várias leituras seguidas confirmam um
+          patamar novo, o filtro marca um degrau (triângulo) e recomeça dali.
+        </p>
+        <p>
+          O sensor de condutividade, quando está ligado na mesma água, desloca a leitura do pH em 2 a 3 unidades.
+          Por isso o nó da condutividade liga o sensor só na hora da medida e avisa o servidor antes. A leitura de
+          pH que cai nesse trecho aparece como uma cruz e não entra na estimativa.
+        </p>
+        <p>
+          O filtro tira o ruído aleatório. Ele não corrige a calibração da sonda: se o sensor lê 0,3 acima, a
+          estimativa também fica 0,3 acima.
+        </p>
+      </section>
+    </main>
+
+    <!-- Tudo é servido pelo próprio servidor: a rede da telemetria não tem internet. -->
+    <script src="/vendor/chart.js/chart.umd.min.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="ph.js"></script>
+  </body>
+</html>

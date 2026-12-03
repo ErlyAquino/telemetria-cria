@@ -3,6 +3,7 @@
 // Assina cria/# no broker, grava cada leitura no InfluxDB e a repassa ao painel
 // em tempo real pelo Socket.IO. Também serve o painel, a exportação em CSV, a
 // rota HTTP das placas Arduino e o /saude, consultado no teste de disponibilidade.
+// As grandezas de PARAMETROS_POR_GRANDEZA (o pH) ganham uma série com redução de ruído.
 //
 // Uso, na pasta servidor/:  npm start
 // Rotas e eventos: servidor/README.md.
@@ -21,6 +22,8 @@ import { NOME_VALIDO, NO_VALIDO, PROJETOS_RESERVADOS, interpretarMensagem, lerLe
 import { lerConfig } from './config.js';
 import { criarFormatador } from './csv.js';
 import { criarEstado } from './estado.js';
+import { PARAMETROS_POR_GRANDEZA, criarFiltro, filtrarSerie } from './filtro.js';
+import { INTERFERENCIAS, MARCADORES, criarDescarte, criarJanelas } from './interferencia.js';
 import {
   ARQUIVO_VALIDO,
   DIA_VALIDO,
@@ -69,6 +72,48 @@ let avisosDeDesenhoRecusados = 0;
 // t da última leitura enviada ao painel, por série "projeto/no/grandeza".
 const ultimoTEnviado = new Map();
 
+// Redução de ruído (src/filtro.js): um filtro por série das grandezas escolhidas.
+// A série filtrada não é gravada no banco: sai sempre das leituras brutas, que
+// são o registro do que o nó mediu. Ao vivo, o filtro guarda o estado na
+// memória; no histórico (/api/filtrado), é recalculado a partir do banco.
+const GRANDEZAS_FILTRADAS = new Set(Object.keys(PARAMETROS_POR_GRANDEZA));
+const filtros = new Map();
+// O histórico recalculado começa este tempo antes do pedido, para o filtro já
+// chegar assentado ao primeiro ponto mostrado.
+const AQUECIMENTO_DO_FILTRO_MS = 30 * 60 * 1000;
+// Limite de pontos devolvidos ao gráfico do filtro.
+const PONTOS_MAXIMOS_DO_FILTRO = 1500;
+
+// Trechos em que um sensor avisou que ia atrapalhar os outros (src/interferencia.js):
+// um conjunto por projeto e por marcador. O filtro pula as leituras desses trechos.
+const janelas = new Map();
+
+function janelasDe(projeto, marcador) {
+  const chave = `${projeto}/${marcador}`;
+  let j = janelas.get(chave);
+  if (!j) {
+    j = criarJanelas();
+    janelas.set(chave, j);
+  }
+  return j;
+}
+
+// A leitura m, de uma grandeza filtrada, caiu num trecho avisado?
+function interferida(m) {
+  const regra = INTERFERENCIAS[m.grandeza];
+  return regra !== undefined && janelasDe(m.projeto, regra.marcador).cobre(m.t, regra);
+}
+
+function filtroDa({ projeto, no, grandeza }) {
+  const serie = `${projeto}/${no}/${grandeza}`;
+  let filtro = filtros.get(serie);
+  if (!filtro) {
+    filtro = criarFiltro(PARAMETROS_POR_GRANDEZA[grandeza]);
+    filtros.set(serie, filtro);
+  }
+  return filtro;
+}
+
 // Erros inesperados nas rotas aparecem no terminal; os de validação (400) não.
 app.setErrorHandler((erro, pedido, resposta) => {
   if (!erro.statusCode || erro.statusCode >= 500) {
@@ -91,6 +136,16 @@ function aoReceber(topico, texto) {
     banco.gravarLeitura(m);
     if (!m.fila) ultimoTEnviado.set(`${m.projeto}/${m.no}/${m.grandeza}`, m.t);
     io.emit('leitura', m);
+    // O aviso chega antes de o sensor ligar: quando a leitura atrapalhada
+    // chegar, o trecho já está registrado.
+    if (MARCADORES.has(m.grandeza)) janelasDe(m.projeto, m.grandeza).registrar(m.t, m.valor);
+    if (GRANDEZAS_FILTRADAS.has(m.grandeza)) {
+      // Leitura fora de ordem (da fila do nó) não entra no filtro ao vivo: ele
+      // devolve null. No histórico ela aparece, porque o banco a põe no lugar.
+      const filtro = filtroDa(m);
+      const filtrada = interferida(m) ? filtro.pular(m.t, m.valor) : filtro.atualizar(m.t, m.valor);
+      if (filtrada) io.emit('filtrada', { projeto: m.projeto, no: m.no, grandeza: m.grandeza, ...filtrada });
+    }
     if (statusMudou) io.emit('no', estado.resumoDoNo(m.projeto, m.no));
   } else if (m.tipo === 'status') {
     if (estado.registrarStatus(m.projeto, m.no, m.status)) io.emit('no', estado.resumoDoNo(m.projeto, m.no));
@@ -210,6 +265,95 @@ app.get(
     }
   },
 );
+
+// A função descartar(t) de uma grandeza filtrada num período: diz quais
+// leituras caíram nos trechos em que outro sensor avisou que estava ligado.
+async function descarteDoPeriodo({ projeto, grandeza, inicio, fim }) {
+  const regra = INTERFERENCIAS[grandeza];
+  if (!regra) return () => false;
+  // Um aviso de pouco antes do início ainda cobre as primeiras leituras.
+  const marcadores = await banco.consultarMarcadores({
+    projeto,
+    grandeza: regra.marcador,
+    inicio: new Date(inicio.getTime() - 60 * 1000),
+    fim,
+  });
+  return criarDescarte(marcadores, regra);
+}
+
+// Série com redução de ruído: as leituras brutas do período passadas pelo
+// filtro, sem as que caíram num trecho de interferência avisado.
+async function serieFiltrada({ projeto, no, grandeza, minutos }) {
+  const fim = new Date();
+  const inicio = new Date(fim.getTime() - minutos * 60 * 1000);
+  const desde = new Date(inicio.getTime() - AQUECIMENTO_DO_FILTRO_MS);
+  const [brutas, descartar] = await Promise.all([
+    banco.consultarBrutas({ projeto, no, grandeza, inicio: desde, fim }),
+    descarteDoPeriodo({ projeto, grandeza, inicio: desde, fim }),
+  ]);
+  return filtrarSerie(brutas, PARAMETROS_POR_GRANDEZA[grandeza], descartar).filter((p) => p.t >= inicio.getTime());
+}
+
+const CONSULTA_DO_FILTRO = {
+  type: 'object',
+  required: ['projeto', 'no', 'grandeza'],
+  properties: {
+    projeto: NOME,
+    no: NO,
+    grandeza: NOME,
+    minutos: { type: 'integer', minimum: 1, maximum: 1440, default: 60 },
+    formato: { type: 'string', enum: ['br', 'internacional'], default: 'br' },
+  },
+};
+
+function recusarSeNaoFiltrada(grandeza, resposta) {
+  if (GRANDEZAS_FILTRADAS.has(grandeza)) return false;
+  resposta.code(400).send({ erro: `"${grandeza}" não tem redução de ruído; grandezas com filtro: ${[...GRANDEZAS_FILTRADAS].join(', ')}` });
+  return true;
+}
+
+app.get('/api/filtrado', { schema: { querystring: CONSULTA_DO_FILTRO } }, async (pedido, resposta) => {
+  if (recusarSeNaoFiltrada(pedido.query.grandeza, resposta)) return resposta;
+  let pontos;
+  try {
+    pontos = await serieFiltrada(pedido.query);
+  } catch (erro) {
+    console.error(`Filtro: o InfluxDB falhou (${erro.message}).`);
+    resposta.code(503);
+    return { erro: 'o banco de dados não respondeu; tente de novo em instantes' };
+  }
+  // Períodos longos vão ao gráfico com um ponto a cada "passo"; o filtro passou
+  // por todas as leituras. Os degraus detectados e o último ponto sempre vão.
+  const passo = Math.ceil(pontos.length / PONTOS_MAXIMOS_DO_FILTRO) || 1;
+  return {
+    parametros: PARAMETROS_POR_GRANDEZA[pedido.query.grandeza],
+    interferencia: INTERFERENCIAS[pedido.query.grandeza] ?? null,
+    leituras: pontos.length,
+    descartadas: pontos.filter((p) => p.descartada).length,
+    passo,
+    pontos: pontos.filter((p, i) => i % passo === 0 || p.degrau || p.descartada || i === pontos.length - 1),
+  };
+});
+
+app.get('/api/filtrado.csv', { schema: { querystring: CONSULTA_DO_FILTRO } }, async (pedido, resposta) => {
+  const { projeto, no, grandeza, formato } = pedido.query;
+  if (recusarSeNaoFiltrada(grandeza, resposta)) return resposta;
+  let pontos;
+  try {
+    pontos = await serieFiltrada(pedido.query);
+  } catch (erro) {
+    console.error(`Filtro: o InfluxDB falhou (${erro.message}).`);
+    resposta.code(503);
+    return { erro: 'o banco de dados não respondeu; tente de novo em instantes' };
+  }
+  const csv = criarFormatador({ formato, fusoHorario: config.fusoHorario });
+  const hoje = new Intl.DateTimeFormat('sv-SE', { timeZone: config.fusoHorario }).format(new Date());
+  const linhas = pontos.map((p) => csv.linhaDoFiltro({ projeto, no, grandeza, ...p }));
+  resposta
+    .type('text/csv; charset=utf-8')
+    .header('Content-Disposition', `attachment; filename="filtrado-${projeto}-${no}-${grandeza}-${hoje}.csv"`);
+  return csv.cabecalhoDoFiltro() + linhas.join('');
+});
 
 // Uma exportação por vez: um CSV de 31 dias pesa no servidor e no banco.
 let exportando = false;
@@ -474,7 +618,21 @@ setInterval(() => {
 await verificarInflux();
 if (influxRespondendo) {
   try {
-    estado.carregarUltimas(await banco.consultarUltimasLeituras());
+    const ultimas = await banco.consultarUltimasLeituras();
+    estado.carregarUltimas(ultimas);
+    // Os filtros começam assentados: repassam a última meia hora de cada série
+    // filtrada antes de chegarem as leituras novas.
+    const fim = new Date();
+    const inicio = new Date(fim.getTime() - AQUECIMENTO_DO_FILTRO_MS);
+    for (const u of ultimas) {
+      if (!GRANDEZAS_FILTRADAS.has(u.grandeza) || u.t < inicio.getTime()) continue;
+      const filtro = filtroDa(u);
+      const descartar = await descarteDoPeriodo({ ...u, inicio, fim });
+      for (const { t, valor } of await banco.consultarBrutas({ ...u, inicio, fim })) {
+        if (descartar(t)) filtro.pular(t, valor);
+        else filtro.atualizar(t, valor);
+      }
+    }
   } catch (erro) {
     console.warn(`InfluxDB: não foi possível carregar as últimas leituras (${erro.message}).`);
   }

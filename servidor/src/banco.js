@@ -138,6 +138,41 @@ export function criarBanco({ url, org, bucket, token }) {
     return pontos.sort((a, b) => a.t - b.t);
   }
 
+  // Todas as leituras de uma grandeza no período, sem resumir em médias: é o
+  // que o filtro de redução de ruído precisa (src/filtro.js). A 10 s por
+  // leitura, 24 h são 8640 pontos.
+  async function consultarBrutas({ projeto, no, grandeza, inicio, fim }) {
+    const consultaFlux = flux`
+      from(bucket: ${bucket})
+        |> range(start: ${fluxDateTime(inicio.toISOString())}, stop: ${fluxDateTime(fim.toISOString())})
+        |> filter(fn: (r) => r._measurement == "leitura" and r._field == "valor")
+        |> filter(fn: (r) => r.projeto == ${projeto} and r.no == ${no} and r.grandeza == ${grandeza})
+        |> keep(columns: ["_time", "_value"])`;
+    const pontos = [];
+    for await (const { values, tableMeta } of consulta.iterateRows(consultaFlux)) {
+      const linha = tableMeta.toObject(values);
+      pontos.push({ t: Date.parse(linha._time), valor: linha._value });
+    }
+    return pontos.sort((a, b) => a.t - b.t);
+  }
+
+  // Os avisos de um marcador (por exemplo "tds-ligado") de todos os nós de um
+  // projeto, em ordem de hora: { t, valor }. Veja src/interferencia.js.
+  async function consultarMarcadores({ projeto, grandeza, inicio, fim }) {
+    const consultaFlux = flux`
+      from(bucket: ${bucket})
+        |> range(start: ${fluxDateTime(inicio.toISOString())}, stop: ${fluxDateTime(fim.toISOString())})
+        |> filter(fn: (r) => r._measurement == "leitura" and r._field == "valor")
+        |> filter(fn: (r) => r.projeto == ${projeto} and r.grandeza == ${grandeza})
+        |> keep(columns: ["_time", "_value"])`;
+    const pontos = [];
+    for await (const { values, tableMeta } of consulta.iterateRows(consultaFlux)) {
+      const linha = tableMeta.toObject(values);
+      pontos.push({ t: Date.parse(linha._time), valor: linha._value });
+    }
+    return pontos.sort((a, b) => a.t - b.t);
+  }
+
   // Todas as leituras do período, com os filtros opcionais, para o CSV.
   // É um gerador: as linhas saem conforme chegam do banco, sem montar tudo na
   // memória, nem no servidor nem no InfluxDB. Por isso vêm agrupadas por série
@@ -207,6 +242,8 @@ export function criarBanco({ url, org, bucket, token }) {
     gravarLeitura,
     gravarLatencia,
     consultarSerie,
+    consultarBrutas,
+    consultarMarcadores,
     consultarParaExportar,
     consultarUltimasLeituras,
     estaRespondendo,
