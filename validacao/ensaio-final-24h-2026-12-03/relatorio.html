@@ -1,0 +1,183 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<title>Ensaio final da rede de telemetria</title><style>
+@page { size: A4; margin: 18mm 17mm 18mm 17mm; @bottom-center { content: counter(page) " / " counter(pages); font-size: 8pt; color: #666; } }
+body { font-family: "Carlito", "DejaVu Sans", sans-serif; font-size: 10.5pt; line-height: 1.42; color: #191919; }
+h1 { font-size: 18pt; margin: 0 0 2pt; } h2 { font-size: 13pt; margin: 16pt 0 4pt; break-after: avoid; }
+h3 { font-size: 11pt; margin: 10pt 0 3pt; break-after: avoid; }
+.sub { color: #666; margin: 0 0 10pt; } p { margin: 0 0 7pt; text-align: justify; }
+table { border-collapse: collapse; width: 100%; margin: 6pt 0 10pt; font-size: 9.5pt; break-inside: avoid; }
+th, td { border-bottom: 0.6pt solid #d0d0d0; padding: 3pt 5pt; text-align: left; vertical-align: top; }
+th { border-bottom: 1pt solid #191919; } td.n, th.n { text-align: right; white-space: nowrap; }
+figure { margin: 8pt 0 10pt; break-inside: avoid; text-align: center; } figure img { max-width: 100%; }
+figcaption { font-size: 9pt; color: #444; text-align: left; margin-top: 3pt; }
+code { font-family: "Liberation Mono", monospace; font-size: 9pt; } td code { white-space: nowrap; } li { margin-bottom: 3pt; }
+</style></head><body>
+<h1>Ensaio final da rede de telemetria</h1>
+<p class="sub">Espaço CRIA, ETE Epitácio Pessoa · de 03/12/2026, 15h30, a 04/12/2026, 13h37 (22 h 07 min) ·
+nós do projeto <code>teste</code></p>
+
+<h2>1. Resumo</h2>
+<p>O ensaio pergunta se o servidor da telemetria funciona sozinho, sem intervenção. Em 22 h 07 min, o
+servidor recebeu e gravou as 72.673 leituras publicadas pelos nós, sem nenhuma lacuna na numeração de
+sequência. O programa do servidor não reiniciou, não registrou erro e não falhou em nenhuma gravação no banco.
+Respondeu a todas as 2.652 consultas de disponibilidade. Nenhum nó reiniciou.</p>
+<p>A latência foi medida em todas as 66.117 leituras das primeiras 20 h 10 min: percentil 95
+de 153 ms, contra o limite de 2.000 ms. A medição parou às 11h40 de 04/12, quando a janela que media
+foi usada para navegar no painel; as últimas 1 h 57 min ficaram sem medida de latência.</p>
+<p>O ensaio foi encerrado às 13h37, antes das 24 h previstas, por decisão da coordenação, para a troca da solução
+do reservatório. Por isso vale como ensaio de 22 h 07 min, e não como o teste de aceitação de 24 h. A
+exatidão do pH e da condutividade e o tempo de reuso não foram medidos, também por decisão da coordenação.</p>
+<p>O ensaio serviu ainda para acompanhar por quase um dia a correção feita em 03/12 no nó da condutividade. Com o
+sensor ligado só durante a medida, o pH ficou entre 7,05 e 7,18 durante todo
+o período, sem os degraus do ensaio de 01/12.</p>
+
+<h2>2. Como foi o ensaio</h2>
+<p>O servidor (Mosquitto, InfluxDB e o programa em Node.js que grava as leituras e serve o painel) roda no computador
+do Espaço CRIA. Às 15h22 de 03/12 o programa passou a rodar como serviço do sistema
+(<code>telemetria-servidor.service</code>), que o religa sozinho se ele cair, e o ensaio começou às 15h30. As sondas de
+pH e de condutividade ficaram juntas no balde da horta, com a bomba ligada. O estado de cada nó e do servidor no
+início e no fim está nos arquivos <code>estado-dos-nos-*.json</code> e <code>saude-*.json</code>.</p>
+<table><tr><th>Nó</th><th>Sensor</th><th>O que publica</th><th>Intervalo</th><th class=n>Boot</th><th class=n>Leituras recebidas</th><th class=n>Perdidas</th></tr>
+<tr><td><code>teste/no6</code></td><td>MQ-2</td><td>gases inflamáveis e fumaça (Rs/R0)</td><td>10 s</td><td class=n>6</td><td class=n>7.962</td><td class=n>0</td></tr><tr><td><code>teste/no7</code></td><td>MH-Z19C</td><td>CO₂ (ppm)</td><td>10 s</td><td class=n>30</td><td class=n>7.962</td><td class=n>0</td></tr><tr><td><code>teste/no8</code></td><td>DHT22</td><td>temperatura e umidade do ar</td><td>10 s, só a partir de 13h21 de 04/12</td><td class=n>14</td><td class=n>182</td><td class=n>0</td></tr><tr><td><code>teste/no10</code></td><td>ESP32-CAM</td><td>contagem de fotos da horta</td><td>10 min</td><td class=n>4</td><td class=n>226</td><td class=n>0</td></tr><tr><td><code>teste/no11</code></td><td>DS18B20</td><td>temperatura da solução</td><td>10 s</td><td class=n>6</td><td class=n>7.959</td><td class=n>0</td></tr><tr><td><code>teste/no12</code></td><td>PH-4502C</td><td>pH, tensão e ruído</td><td>10 s</td><td class=n>4</td><td class=n>23.886</td><td class=n>0</td></tr><tr><td><code>teste/no13</code></td><td>TDS Meter</td><td>condutividade, TDS, tensão e aviso de sensor ligado</td><td>13 s</td><td class=n>10</td><td class=n>24.496</td><td class=n>0</td></tr>
+<tr><th colspan=5>Total</th><th class=n>72.673</th><th class=n>0</th></tr></table>
+<p>"Boot" é o número de vezes que o nó já ligou. Cada nó teve um único boot no período, ou seja, nenhum reiniciou.</p>
+<h3>Intervenções durante o ensaio</h3>
+<table><tr><th>Hora</th><th>O que aconteceu</th><th>Efeito</th></tr>
+<tr><td>04/12, 11h30 e 11h40</td><td>A janela do painel que media a latência foi usada para abrir a página da câmera e a
+aba do pH</td><td>Ao voltar para o painel, o endereço perdeu o <code>?medir=1</code> e a medição da latência parou às
+11h40min15. Nenhuma leitura deixou de ser recebida</td></tr>
+<tr><td>04/12, 11h41</td><td>1 L de água adicionado ao balde</td><td>Condutividade de 1.933 para
+1.795 µS/cm; temperatura da solução de 25,9 para 26,5 °C</td></tr>
+<tr><td>04/12, 13h21</td><td>Nó do DHT22 (<code>no8</code>) religado</td><td>Voltou a publicar; estava desligado desde a
+madrugada de 03/12 e não fazia parte do ensaio</td></tr>
+<tr><td>04/12, 13h37</td><td>Ensaio encerrado para a troca da solução</td><td>Período de 22 h 07 min</td></tr></table>
+
+<h2>3. Servidor: perda, latência e disponibilidade</h2>
+<table><tr><th>Critério do plano de trabalho</th><th>Exigido</th><th>Medido</th><th>Situação</th></tr>
+<tr><td>1. Perda de pacotes</td><td>menos de 1% em 24 h</td><td>0,00% (0 de 72.673)</td>
+<td>Dentro do limite, em 22 h 07 min</td></tr>
+<tr><td>2. Latência</td><td>menos de 2 s no percentil 95</td><td>153 ms; mediana de 67 ms;
+máxima de 2,28 s</td><td>Dentro do limite, em 20 h 10 min; sem medida no restante</td></tr>
+<tr><td>5. Disponibilidade</td><td>pelo menos 95%</td><td>99,92% (2.652 de 2.654
+janelas de 30 s)</td><td>Dentro do limite, com o verificador no próprio servidor</td></tr>
+<tr><td>3, 4 e 6. Exatidão do pH, exatidão da condutividade e reuso</td><td>±0,2; ±5%; até 30 min</td><td>não medidos</td>
+<td>Fora deste ensaio</td></tr></table>
+<figure><img src="figuras/f1-servidor.png" style="width:100%"><figcaption>Figura 1. Em cima, as leituras que o servidor
+recebeu e gravou a cada 10 min; o pequeno aumento no fim é o nó do DHT22, religado às 13h21. Embaixo, a latência: a faixa
+cinza é o trecho final, em que a janela de medição deixou de medir.</figcaption></figure>
+<p><b>Perda.</b> A perda é contada pela numeração <code>seq</code> de cada nó: toda leitura que falta entre a primeira e a
+última recebida conta como perdida. Não faltou nenhuma. O relatório automático (<code>relatorio-validacao.md</code>) marca o
+critério como "verificar" por causa de quatro avisos, e nenhum deles indica perda: o DHT22 só começou a publicar às 13h21,
+e a câmera publica a cada 10 min e passou trechos da noite sem publicar (seção 4).</p>
+<p><b>Latência.</b> É o tempo entre o instante da leitura no nó e o instante em que o ponto aparece no gráfico do painel.
+Enquanto a janela mediu, mediu todas as leituras: 66.117 de 66.117. O percentil 95 foi de
+153 ms e o percentil 99, de 221 ms. Uma única medida passou
+de 2 s: 2,28 s, às 06h35 de 04/12. O relatório automático marca o critério como "pendente",
+porque exige medida em todas as horas do período e a última hora não tem nenhuma. A causa foi verificada no histórico da
+janela: às 11h40 ela foi levada à aba do pH e de volta ao painel, e a volta abre o painel sem o <code>?medir=1</code>
+que liga a medição. É uma fragilidade do painel, e não do servidor.</p>
+<p><b>Disponibilidade.</b> O verificador consultou o endereço <code>/saude</code> a cada 30 s e recebeu resposta correta nas
+2.652 consultas do período; a resposta mais demorada levou 7 ms. As duas janelas de 30 s que
+contam como falha (19h02 de 03/12 e 10h17 de 04/12) não tiveram consulta dentro delas: as consultas vizinhas caíram
+milésimos antes do início e milésimos depois do fim da janela. É um efeito da conta, e não uma queda. O verificador roda
+no mesmo computador do servidor, e não em outro, como o roteiro recomenda: se o computador desligasse, os dois parariam
+juntos, e as janelas sem consulta apareceriam como falha.</p>
+
+<h2>4. Funcionamento contínuo</h2>
+<table><tr><th>O que foi conferido no fim do ensaio</th><th>Resultado</th></tr>
+<tr><td>Serviço <code>telemetria-servidor.service</code></td><td>Ativo desde 03/12, 15h22min02, com o mesmo processo; nenhum reinício</td></tr>
+<tr><td>Registro do serviço desde as 15h30 de 03/12</td><td>Nenhuma mensagem de erro (registro vazio)</td></tr>
+<tr><td>Leituras recebidas desde que o serviço subiu</td><td>73.123, nenhuma inválida</td></tr>
+<tr><td>Gravação no InfluxDB</td><td>139.642 linhas gravadas, nenhuma descartada, nenhuma tentativa com falha</td></tr>
+<tr><td>Conexão com o broker MQTT</td><td>Ligada nas três conferências (início, 13h22 de 04/12 e fim); nenhuma lacuna nas leituras</td></tr>
+<tr><td>Reinício de nós</td><td>Nenhum: os números de boot do fim são os do início</td></tr>
+<tr><td>Disco do sistema</td><td>98% cheio, com 1,6 GB livres (97% e 2,1 GB no início)</td></tr></table>
+<p><b>Câmera.</b> O nó da câmera publicou 113 vezes e tirou 112 fotos, sem lacuna na numeração. Em
+9 trechos, entre 17h09 de 03/12 e
+01h19 de 04/12, ele ficou de 20 a 70 min sem publicar, e
+o contador de fotos avançou só 1 em cada trecho (17h09 a 18h19; 18h29 a 18h49; 19h09 a 19h49; 19h49 a 20h09; 20h09 a 20h29; 20h29 a 20h49; 21h59 a 22h29; 22h29 a 23h09; 00h59 a 01h19). Como a numeração não tem lacuna, a câmera não chegou
+a publicar nesses momentos; o servidor não perdeu nada. A causa não foi investigada.</p>
+<p><b>Disco.</b> O disco do sistema perdeu 0,5 GB em 22 h e está quase cheio. Se encher, o banco para de gravar. É o
+risco mais concreto para a operação contínua e precisa ser resolvido antes de um período longo de uso.</p>
+
+<h2>5. Horta: pH e condutividade na mesma solução</h2>
+<figure><img src="figuras/f2-horta.png" style="width:100%"><figcaption>Figura 2. Medidas da solução nutritiva no
+reservatório. A linha vertical marca a adição de 1 L de água, às 11h41 de 04/12.</figcaption></figure>
+<p>No ensaio de 01/12 o pH e a condutividade davam degraus simultâneos e opostos, de 0,25 unidade de pH e de 20% da
+condutividade em 10 min. Em 03/12 a causa foi encontrada (o sensor de condutividade ligado o tempo todo desloca a leitura
+do pH) e o nó passou a ligar o sensor só durante a medida, avisando o servidor antes. Este ensaio é o primeiro período
+longo com a correção.</p>
+<table><tr><th>Medida, até a adição de água</th><th>Valor</th></tr>
+<tr><td>pH depois do filtro do servidor</td><td>de 7,05 a 7,18</td></tr>
+<tr><td>Maior mudança do pH entre duas médias de 10 min seguidas</td><td>0,07</td></tr>
+<tr><td>Condutividade (médias de 10 min)</td><td>de 1.868 a 1.974 µS/cm</td></tr>
+<tr><td>Maior mudança da condutividade entre duas médias de 10 min seguidas</td><td>1,1%</td></tr>
+<tr><td>Correlação entre pH e condutividade (médias de 10 min)</td><td>−0,12</td></tr>
+<tr><td>Leituras de pH descartadas pelo aviso do sensor de condutividade</td><td>1.224 de 7.962 (15,4%); nunca duas seguidas</td></tr></table>
+<p>Os degraus não voltaram. A condutividade variou devagar, 5,7% em 20 h, e a única
+mudança duradoura foi a da água adicionada. Às 23h55 de 03/12 houve uma queda isolada, a 1.844 µS/cm
+na média de 1 min, que se desfez em seguida; a causa não foi identificada. O valor do pH não foi conferido com medidor manual neste ensaio, e o nó usa a
+reta de referência do módulo, sem calibração com tampões: o que o ensaio mostra é a estabilidade da leitura, e não a sua
+exatidão.</p>
+<figure><img src="figuras/f3-ph-apos-o-aviso.png" style="width:78%"><figcaption>Figura 3. Quanto a leitura de pH se afasta
+da mediana das leituras vizinhas, conforme o tempo passado desde o aviso do nó da condutividade. As barras verticais são
+dois erros padrão. A faixa cinza é o trecho que o servidor descarta.</figcaption></figure>
+<table><tr><th>Tempo desde o aviso</th><th class=n>Leituras de pH</th><th class=n>Desvio mediano</th><th class=n>Incerteza</th><th>Destino</th></tr>
+<tr><td>−0,30 a 1,00 s</td><td class=n>628</td><td class=n>0,006</td><td class=n>±0,014</td><td>todas descartadas</td></tr><tr><td>1,00 a 1,15 s</td><td class=n>227</td><td class=n>−0,110</td><td class=n>±0,026</td><td>todas descartadas</td></tr><tr><td>1,15 a 1,85 s</td><td class=n>369</td><td class=n>−0,026</td><td class=n>±0,017</td><td>todas descartadas</td></tr><tr><td>1,85 a 2,50 s</td><td class=n>613</td><td class=n>−0,018</td><td class=n>±0,013</td><td>usadas pelo filtro</td></tr><tr><td>2,50 a 3,50 s</td><td class=n>612</td><td class=n>−0,001</td><td class=n>±0,013</td><td>usadas pelo filtro</td></tr><tr><td>3,50 a 4,50 s</td><td class=n>612</td><td class=n>0,000</td><td class=n>±0,013</td><td>usadas pelo filtro</td></tr><tr><td>4,50 a 6,00 s</td><td class=n>629</td><td class=n>0,000</td><td class=n>±0,013</td><td>usadas pelo filtro</td></tr><tr><td>6,00 a 8,00 s</td><td class=n>1.225</td><td class=n>0,001</td><td class=n>±0,009</td><td>usadas pelo filtro</td></tr><tr><td>8,00 a 10,00 s</td><td class=n>1.225</td><td class=n>0,008</td><td class=n>±0,009</td><td>usadas pelo filtro</td></tr><tr><td>10,00 a 13,20 s</td><td class=n>1.821</td><td class=n>0,011</td><td class=n>±0,008</td><td>usadas pelo filtro</td></tr></table>
+<p>Ficou em aberto, em 03/12, se o sensor de condutividade ainda atrapalha o pH nos segundos seguintes ao desligamento,
+o que pediria um descarte mais longo. Com 7.961 leituras, a resposta é que o efeito existe e é pequeno. No fim
+do tempo em que o sensor fica ligado, o pH sai 0,11 abaixo do normal, e essas leituras já
+são descartadas. Nas primeiras leituras aceitas depois do descarte, o desvio é de 0,02, dez
+vezes menor que a tolerância de ±0,2 do projeto, e some em seguida. As 18 leituras que se afastaram mais de
+0,5 unidade (em 7.961) estão espalhadas por todo o ciclo, e não concentradas depois do desligamento: não há
+sinal de que venham do sensor de condutividade. A folga de descarte não precisa aumentar.</p>
+<p><b>Temperatura da solução.</b> Ficou entre 24,8 e 28,6 °C, com
+28,0 °C durante a madrugada, e passou 20 das 22 h acima de 26 °C, valor usualmente
+citado como teto para alface em hidroponia.</p>
+
+<h2>6. Sala: CO₂ e MQ-2</h2>
+<figure><img src="figuras/f4-sala.png" style="width:100%"><figcaption>Figura 4. Medidas do ar da sala.</figcaption></figure>
+<p>O CO₂ ficou entre 476 e 738 ppm (médias de 10 min), sem passar de 1.000 ppm, e a
+razão Rs/R0 do MQ-2, entre 0,44 e 0,64. A ocupação da sala e o ar-condicionado não
+foram anotados. A razão do MQ-2 caiu depois das 11h e de novo perto das 13h de 04/12, horários com gente na sala; como
+no ensaio de 01/12, sem compensação de umidade e de temperatura essas quedas não podem ser atribuídas a um gás. O DHT22
+só publicou nos últimos 15 min: 28,9 °C
+e 45% de umidade.</p>
+
+<h2>7. Comparação com os ensaios anteriores</h2>
+<table><tr><th>Ensaio</th><th>Duração</th><th>Nós</th><th>Perda</th><th>Latência (percentil 95)</th><th>Disponibilidade</th></tr>
+<tr><td>25 e 26/11</td><td>24 h</td><td>4</td><td>0,20% (70 de 34.843)</td><td>207 ms, medida em 99,9% das leituras</td><td>99,93%</td></tr>
+<tr><td>01 e 02/12</td><td>20 h</td><td>7</td><td>0,00% (0 de 78.745)</td><td>161 ms, medida só na primeira hora</td><td>99,92%</td></tr>
+<tr><td>03 e 04/12 (este)</td><td>22 h 07 min</td><td>6, e 7 nos últimos 15 min</td><td>0,00% (0 de 72.673)</td>
+<td>153 ms, medida em todas as leituras de 20 h 10 min</td><td>99,92%</td></tr></table>
+<p>Os três ensaios somam 66 h de operação entre 25/11 e 04/12, com perda abaixo do limite e disponibilidade acima de
+99,9% em todos, e latência cerca de dez vezes menor que o limite sempre que foi medida. O único com 24 h completas é o
+de 25/11, com quatro nós.</p>
+
+<h2>8. Limitações</h2>
+<ul>
+<li><b>Duração.</b> 22 h 07 min, e não 24 h. O relatório automático trata o resultado como preliminar.</li>
+<li><b>Latência sem medida no fim.</b> As últimas 1 h 57 min não têm medida de latência.</li>
+<li><b>Instrumentos no mesmo computador.</b> O verificador de disponibilidade e a janela que mede a latência rodam no
+computador do servidor. A latência medida não inclui a rede entre o servidor e outro aparelho, e uma queda do computador
+só apareceria como janelas sem consulta.</li>
+<li><b>Seis nós, todos do projeto <code>teste</code>.</b> O plano de trabalho fala em dez nós e oito grandezas.</li>
+<li><b>Sem medidas manuais.</b> A exatidão do pH e da condutividade e o tempo de reuso não foram avaliados.</li>
+</ul>
+
+<h2>9. Conclusões</h2>
+<ul>
+<li><b>O servidor funcionou sem intervenção por 22 h 07 min.</b> Recebeu e gravou 72.673 leituras sem
+perder nenhuma, sem reiniciar e sem erro, e respondeu a todas as consultas de disponibilidade.</li>
+<li><b>A latência ficou muito abaixo do limite</b> enquanto foi medida: percentil 95 de 153 ms, em 66.117 leituras.</li>
+<li><b>A correção do nó da condutividade se sustentou por quase um dia.</b> O pH ficou estável, sem degraus, e o descarte
+no servidor não precisa de ajuste.</li>
+<li><b>Dois pontos do sistema precisam de correção:</b> o painel perde a medição de latência quando se navega na janela
+que mede, e o disco do servidor está quase cheio.</li>
+<li><b>Fica para os próximos projetos:</b> calibrar o pH com tampões e conferir pH e condutividade com medidores manuais,
+medir o reuso, pôr o verificador em outro computador e descobrir por que a câmera deixa de publicar à noite.</li>
+</ul>
+<p class="sub">Dados: <code>dados/</code> (gravados por <code>exportar_dados.py</code>), <code>relatorio-validacao.md</code>
+(<code>npm run relatorio</code>) e <code>../dados/disponibilidade-*.jsonl</code> (verificador). Gráficos e números deste
+documento: <code>gerar_relatorio.py</code>. Registro do ensaio: <code>caderno.md</code>.</p>
+</body></html>
