@@ -1,0 +1,274 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<title>Análise dos dados da horta, 04 a 08/12/2026</title><style>
+@page { size: A4; margin: 18mm 17mm 18mm 17mm; @bottom-center { content: counter(page) " / " counter(pages); font-size: 8pt; color: #666; } }
+body { font-family: "Carlito", "DejaVu Sans", sans-serif; font-size: 10.5pt; line-height: 1.42; color: #191919; }
+h1 { font-size: 18pt; margin: 0 0 2pt; } h2 { font-size: 13pt; margin: 16pt 0 4pt; break-after: avoid; }
+h3 { font-size: 11pt; margin: 10pt 0 3pt; break-after: avoid; }
+p { margin: 0 0 7pt; text-align: justify; } .sub { color: #666; margin: 0 0 10pt; text-align: left; }
+table { border-collapse: collapse; width: 100%; margin: 6pt 0 10pt; font-size: 9.5pt; break-inside: avoid; }
+th, td { border-bottom: 0.6pt solid #d0d0d0; padding: 3pt 5pt; text-align: left; vertical-align: top; }
+th { border-bottom: 1pt solid #191919; } td.n, th.n { text-align: right; white-space: nowrap; }
+figure { margin: 8pt 0 10pt; break-inside: avoid; text-align: center; } figure img { max-width: 100%; }
+figcaption { font-size: 9pt; color: #444; text-align: left; margin-top: 3pt; }
+code { font-family: "Liberation Mono", monospace; font-size: 9pt; } td code { white-space: nowrap; } li { margin-bottom: 3pt; }
+.fotos { display: flex; gap: 4pt; } .fotos div { flex: 1; } .fotos img { width: 100%; display: block; }
+.fotos span { font-size: 8.5pt; color: #444; }
+.ref { font-size: 9.5pt; } .ref li { margin-bottom: 4pt; }
+</style></head><body>
+<h1>Por que as mudas da horta não se desenvolveram</h1>
+<p class="sub">Espaço CRIA, ETE Epitácio Pessoa · análise dos dados da telemetria de 04/12/2026 a 08/12/2026, 08h00 ·
+nós do projeto <code>teste</code></p>
+
+<h2>1. Resumo</h2>
+<p>Os dados não mostram falta de nutrientes na solução. Mostram que as plantas ficaram o tempo todo em três condições
+desfavoráveis à absorção: pH acima de 7, solução e ar perto de 29 °C e, pelo que as fotos indicam, pouca luz. Nenhuma
+delas começou em 04/12: as fotos mostram que as mudas não cresceram desde a primeira foto da bancada, em 26/11, e
+murcharam entre 05 e 07/12.</p>
+<ul>
+<li><b>Nutrientes havia.</b> A condutividade da solução nova ficou entre 1.274 e 1.634 µS/cm,
+dentro da faixa de referência para alface (1.000 a 1.800 µS/cm).</li>
+<li><b>O pH lido ficou fora da faixa quase todo o tempo.</b> A solução nova foi lida em 6,5 na primeira
+meia hora, passou de 7,0 em 3 horas e ficou entre 7,4 e 7,8 de 05/12 em diante. A faixa ótima é de 5,5 a
+6,0, e pH acima de 7,0 interfere na disponibilidade de nutrientes. O sensor não foi calibrado com tampões e pode
+errar alguns décimos; mesmo descontando 0,5, o valor continua acima da faixa.</li>
+<li><b>A solução ficou quente.</b> Esteve acima de 28 °C em 93% do tempo (de 26,7 a
+30,0 °C), sem passar do limite de 30 °C citado na literatura, mas sempre acima dos 26 °C usados nos cultivos
+com resfriamento.</li>
+<li><b>A luz não é medida, e é a suspeita mais forte.</b> A bancada fica dentro da sala. Mudas alongadas, claras e sem
+crescimento, como as das fotos, são o sinal típico de luz insuficiente. A luz de cultivo só aparece nos dados em 08/12,
+por dez minutos.</li>
+<li><b>Também não são medidos</b> a circulação da solução nas calhas, o contato das raízes com ela, o nível do balde e
+o oxigênio dissolvido. Qualquer um deles pode matar mudas em poucos dias e nenhum pode ser descartado com estes dados.</li>
+</ul>
+<p>Minha avaliação, com o que há: luz insuficiente e pH alto são as duas causas mais prováveis de as plantas não se
+nutrirem, e o calor agravou. A telemetria confirma o pH (com a ressalva da calibração) e o calor; a luz e as raízes
+precisam ser conferidas na bancada. A seção 8 lista o que medir antes de replantar.</p>
+
+<h2>2. O que foi analisado</h2>
+<table>
+<tr><th>Nó</th><th>Sensor</th><th>Grandeza</th><th>Dados no período</th></tr>
+<tr><td><code>teste/no11</code></td><td>DS18B20</td><td>temperatura da solução</td><td>100,0% dos minutos</td></tr>
+<tr><td><code>teste/no12</code></td><td>PH-4502C</td><td>pH, tensão da sonda e ruído</td><td>100,0% dos minutos; sem calibração com tampões</td></tr>
+<tr><td><code>teste/no13</code></td><td>TDS Meter</td><td>condutividade</td><td>100,0% dos minutos; calibrado em 01/12 contra medidor portátil; sem compensação de temperatura</td></tr>
+<tr><td><code>teste/no8</code></td><td>DHT22</td><td>temperatura e umidade do ar da sala</td><td><b>só até 04/12, 21h26</b>; de 05 a 08/12 não há dado</td></tr>
+<tr><td><code>teste/no7</code></td><td>MH-Z19C</td><td>CO₂ da sala</td><td>100,0% dos minutos</td></tr>
+<tr><td><code>teste/no10</code></td><td>ESP32-CAM</td><td>foto da bancada a cada 10 min</td><td>597 fotos</td></tr>
+</table>
+<p>O período de interesse começa às 14h00 de 04/12, depois da troca completa da solução (das 13h42 às 13h57), e vai
+até as 07h46 de 08/12, um minuto antes de a luz de cultivo ser ligada: 90
+horas sem intervenção registrada. A manhã de 04/12, ainda com a solução antiga, entra nos gráficos para comparação.
+Os números são medianas de 1 minuto das leituras gravadas no servidor; para o pH uso a mediana de 10 minutos, porque
+a leitura isolada oscila cerca de 0,1 pH por ruído elétrico.</p>
+<p>A umidade da sala, pedida na análise, só existe até a noite de 04/12: o nó <code>no8</code> parou de publicar às
+21h26 e não voltou. Para a sala uso o que ele gravou de 24/11 a 04/12, que cobre dias com a mesma rotina.</p>
+
+<h2>3. O que as fotos mostram</h2>
+<figure><div class="fotos"><div><img src="figuras/foto-2026-11-28.jpg" alt="Foto da bancada em 28/11"><span>28/11, 11h59</span></div><div><img src="figuras/foto-2026-12-01.jpg" alt="Foto da bancada em 01/12"><span>01/12, 11h59</span></div><div><img src="figuras/foto-2026-12-04.jpg" alt="Foto da bancada em 04/12"><span>04/12, 11h59</span></div><div><img src="figuras/foto-2026-12-07.jpg" alt="Foto da bancada em 07/12"><span>07/12, 11h57</span></div></div>
+<figcaption>Figura 1. A bancada perto do meio-dia em quatro dias. A câmera foi reposicionada entre as fotos, então o
+enquadramento muda.</figcaption></figure>
+<ul>
+<li><b>26 a 28/11:</b> mudas pequenas e compactas nos furos das quatro calhas.</li>
+<li><b>30/11 a 04/12:</b> as mudas não ganham folhas nem área. Ficam mais altas e finas, com folhas claras.</li>
+<li><b>05 a 07/12:</b> várias tombam e encolhem; em 07/12 a maior parte está murcha.</li>
+</ul>
+<p>Duas conclusões saem só das fotos. Primeiro, o problema é anterior à solução nova: nos nove dias antes da
+troca as plantas já não tinham crescido. Segundo, o que quer que as tenha impedido de se nutrir agiu desde o início,
+e não como um acidente num dia.</p>
+
+<h2>4. As condições medidas, contra as faixas de referência</h2>
+<figure><img src="figuras/f1-solucao.png" alt="Temperatura, pH e condutividade da solução de 04 a 08/12">
+<figcaption>Figura 2. A solução de 04/12 a 08/12. A faixa cinza estreita é a troca da solução; as linhas pontilhadas,
+a adição de 1 L de água (04/12, 11h41) e a luz de cultivo (08/12, 07h47). As faixas verdes são as de referência
+(seção 9).</figcaption></figure>
+<table>
+<tr><th>Grandeza</th><th>Medido com a solução nova</th><th>Referência para alface</th><th>Situação</th></tr>
+<tr><td>Condutividade</td><td>1.274 a 1.634 µS/cm</td><td>1.000 µS/cm para mudas e cerca de 1.500 na
+receita de produção [1]; 1.600 a 1.800 em regiões quentes, ou 1.000 com muito calor e luz [3]</td><td>Dentro da faixa</td></tr>
+<tr><td>pH (lido, sem calibração)</td><td>7,4 a 7,8 de 05/12 em diante; 6,5 na
+primeira meia hora</td><td>5,5 a 6,0; pH acima de 7,0 interfere na disponibilidade de nutrientes [1]</td><td><b>Fora da faixa</b>, com
+a ressalva da calibração</td></tr>
+<tr><td>Temperatura da solução</td><td>26,7 a 30,0 °C (mediana 28,9)</td><td>Não passar de
+30 °C [2]; com resfriamento a 26 °C a alface cresceu mais [3]</td><td><b>Alta</b>: abaixo do limite, acima de 26 °C em
+100% do tempo</td></tr>
+<tr><td>Temperatura do ar (24/11 a 04/12)</td><td>26,3 a 34,2 °C (mediana 28,7)</td>
+<td>Até 24 °C de dia e 18 °C à noite [1]; máxima tolerável em torno de 30 °C [2]</td><td><b>Alta</b>: acima de 24 °C em
+100% do tempo</td></tr>
+<tr><td>Umidade do ar (24/11 a 04/12)</td><td>39 a 80% (mediana 68%)</td>
+<td>Sem faixa nas referências consultadas para a fase de cultivo</td><td>Sem indício de problema</td></tr>
+<tr><td>CO₂ da sala</td><td>417 a 904 ppm (mediana 510)</td><td>O ar livre
+tem cerca de 420 ppm</td><td>Não limita</td></tr>
+<tr><td>Luz</td><td><b>não medida</b></td><td>Mínimo de 6,5 a 9,7 mol/m² por dia; ótimo de 12 a 17 [1]</td><td>Ver seção 6</td></tr>
+</table>
+
+<h3>Condutividade</h3>
+<p>A solução nova entrou com cerca de 1.640 µS/cm e se firmou em 1.590 µS/cm na primeira tarde. Não faltou
+adubo na água. A solução antiga estava mais concentrada: de 1.868 a 1.979 µS/cm
+no dia anterior à troca, acima do que se recomenda para mudas e para clima quente [3], mas longe de um valor que mate
+plantas por salinidade.</p>
+
+<h3>pH</h3>
+<p>É o único valor da solução fora da faixa. A solução nova foi lida em 6,5 na primeira meia
+hora, subiu sem parar e cruzou 7,0 depois de 3 horas. De 05/12 às 06h até 08/12 ficou entre
+7,39 e 7,77. Não esteve na faixa ótima em nenhum momento. A solução antiga tinha o mesmo
+problema: de 7,04 a 7,14 no dia anterior à troca, e 7,7 no ensaio de 30/11 a
+01/12.</p>
+<p>Um pH que sobe 1,2 em quinze horas, sem planta consumindo nada, sugere água de preparo
+alcalina e nenhuma correção com ácido: a referência [1] descreve esse quadro para água de abastecimento com pH acima
+de 7 e manda acidificar. É sabido que, com pH acima de 7, ferro, manganês e fósforo ficam pouco disponíveis mesmo
+estando na solução. É a explicação mais direta, entre as
+grandezas medidas, para plantas que "não se nutrem" numa solução com adubo.</p>
+<p><b>Ressalva.</b> O nó converte a tensão da sonda em pH por uma reta genérica, corrigida em +0,3 a partir de medidas
+de conferência, e nunca foi calibrado com tampões. O valor absoluto tem incerteza de alguns décimos. Se o erro fosse de
+0,5 para mais, o pH real estaria entre 6,9 e 7,3, ainda acima da faixa. Uma leitura
+com o medidor manual resolve a dúvida em um minuto.</p>
+
+<h3>Temperatura da solução</h3>
+<p>A solução ficou entre 26,7 e 30,0 °C, acima de 28 °C em 93% do tempo. Não
+passou dos 30 °C que a literatura brasileira dá como limite [2], mas ficou sempre acima dos 26 °C que um estudo em
+clima tropical usou como teto, com ganho de crescimento [3]. Esse estudo mediu 6,2 mg/L de oxigênio dissolvido na
+solução sem resfriamento, contra 9,3 mg/L na resfriada, e cita morte de raízes como efeito de temperatura alta. Aqui
+o oxigênio não é medido.</p>
+
+<h2>5. Como as grandezas se relacionam</h2>
+<h3>5.1 A solução acompanha a sala, e só o ar-condicionado a esfria</h3>
+<figure><img src="figuras/f2-sala-e-solucao.png" alt="Temperatura do ar da sala e da solução de 01 a 08/12">
+<figcaption>Figura 3. De 01 a 04/12 a solução esfria todo dia entre 9h e 16h. De 05 a 07/12 isso não acontece.</figcaption></figure>
+<p>Nos dias 01 a 04/12 a solução caiu para cerca de 26 °C entre 9h e 16h (mínima de 24,4 °C)
+e voltou a 28,5 °C à noite. A queda vem junto com a da umidade do ar, de 74% à noite para 51%
+de dia, e com picos de CO₂ de até 1.300 ppm: é a sala em uso, com o ar-condicionado ligado. Em 05, 06
+e 07/12 não há queda: a solução passou o dia a 29,6 °C, e o CO₂ não passou de 644 ppm.
+Tudo indica sala fechada, e a solução ficou 3,5 °C mais quente durante o dia do que nos dias de aula.</p>
+<p>No período em que os dois sensores funcionaram, o ar esteve em mediana 0,7 °C acima da solução, e a
+solução seguiu o ar com cerca de meia hora de atraso (correlação de 0,64). O balde não tem inércia
+térmica nem isolamento que o protejam: a temperatura das raízes é a da sala.</p>
+
+<h3>5.2 Condutividade e pH andam em sentidos opostos</h3>
+<figure><img src="figuras/f3-ph-e-condutividade.png" alt="Condutividade contra pH, hora a hora, na solução nova" style="width: 72%">
+<figcaption>Figura 4. Primeiro o pH sobe e a condutividade cai; depois o pH desce devagar e a condutividade volta.</figcaption></figure>
+<p>Esta é a relação mais marcada dos dados, e não tem explicação fechada. Nas primeiras 30 horas a
+condutividade caiu 20%, de 1.590 para 1.274 µS/cm, enquanto o pH subia. Nas
+60 horas seguintes ela subiu 24%, até 1.581 µS/cm, enquanto o pH descia
+de 7,77 para 7,42. Nessa segunda fase as duas séries andam juntas, hora a hora (correlação de
+−0,99).</p>
+<p>O que dá para afirmar:</p>
+<ul>
+<li><b>Não é consumo das plantas.</b> Algumas mudas murchas não tiram nem devolvem um quinto dos sais de um balde em
+um dia.</li>
+<li><b>Não é efeito da temperatura na leitura.</b> O nó não compensa a temperatura, mas a variação diária da solução
+foi de 1 a 1,5 °C, e a condutividade respondeu com 0,8% por grau: cerca de 1% de oscilação.</li>
+<li><b>A subida não parece ser só evaporação.</b> Para concentrar a solução em 24% seria preciso
+perder 19% da água em dois dias e meio. Com a solução antiga, das 18h de 03/12 às 06h de 04/12, a
+condutividade variou 1,2% em doze horas.</li>
+</ul>
+<p>Hipóteses, todas minhas e sem verificação: sais precipitando quando o pH passou de 7 (o que tira nutrientes da
+solução, em especial fósforo, cálcio e ferro); solução mal misturada num balde sem circulação; ou alguma deriva da
+sonda de condutividade depois da troca. A condutividade voltou quase exatamente ao valor da primeira tarde
+(1.581 contra 1.590 µS/cm), o que sugere um transitório que se desfez. As próximas leituras
+separam os casos: se a condutividade parar perto de 1.600 µS/cm, era transitório; se continuar subindo, é perda de
+água.</p>
+
+<h3>5.3 A luz e a leitura do pH</h3>
+<p>Em 08/12, com a luz de cultivo acesa das 07h47 às 07h57, a tensão da sonda de pH subiu de 2,48 para
+2,70 V, e o pH lido caiu 1,2. É um erro de medida, não uma mudança da solução, e está registrado em
+<code>validacao/interferencia-luz-ph-2026-12-08</code>. A claridade natural da sala não faz o mesmo: entre o dia e a
+noite, o pH lido difere em menos de 0,01.</p>
+<p>Isso dá uma informação indireta sobre a luz. De 04/12 às 14h até 08/12 às 07h47 não há nenhum outro degrau desse
+tipo na tensão da sonda. Se a lâmpada sempre provoca o degrau, ela ficou apagada nesses quatro dias. A coordenação
+pode confirmar.</p>
+
+<h3>5.4 Umidade e CO₂</h3>
+<p>A umidade do ar ficou em 74% à noite e 51% nas horas de ar-condicionado, entre 24/11 e
+04/12. Não é uma umidade que explique a morte das plantas. O ar mais seco e quente do dia aumenta a perda de água
+pelas folhas, o que só vira problema se as raízes não alcançam a solução. O CO₂ ficou entre 417 e
+904 ppm, igual ou acima do ar livre, e não limita a planta.</p>
+
+<h2>6. A luz: não medida, e a suspeita mais forte</h2>
+<p>A rede não tem sensor de luz na bancada. O que se sabe:</p>
+<ul>
+<li>A bancada fica dentro da sala de aula. No fim de semana, com a sala sem uso, a câmera registra
+claridade das 5h às 17h: é luz natural que entra na sala, não sol direto.</li>
+<li>A alface precisa de um mínimo de 6,5 a 9,7 mol de luz por metro quadrado por dia, e de 12 a 17 para crescer bem;
+mudas pedem de 200 a 300 µmol/m²/s, e é a luz forte que as mantém compactas [1].</li>
+<li>Uma sala iluminada para leitura tem algumas centenas de lux. Pela conversão usual para luz branca, isso dá menos
+de 10 µmol/m²/s, ou menos de 0,5 mol/m² em doze horas: mais de dez vezes abaixo do mínimo. Esta conta é uma
+estimativa minha, não uma medida da sala.</li>
+<li>As fotos mostram o que a referência [1] descreve para pouca luz: mudas que esticam em vez de abrir folhas.</li>
+</ul>
+<p>Sem luz suficiente a planta não faz fotossíntese nem transpira o bastante para puxar água e nutrientes pelas
+raízes, qualquer que seja a qualidade da solução. Isso explica plantas que não crescem por mais de dez dias com
+adubo disponível.</p>
+<p style="text-align: left">A confirmação é simples: um BH1750 na altura das mudas. O sketch
+<code>08c_bh1750_esp32_telemetria</code> já existe no repositório das aulas.</p>
+
+<h2>7. Avaliação de cada causa possível</h2>
+<table>
+<tr><th>Causa</th><th>O que os dados dizem</th><th>Avaliação</th></tr>
+<tr><td>Falta de adubo na solução</td><td>Condutividade de 1.274 a 1.634 µS/cm</td><td>Descartada</td></tr>
+<tr><td>Excesso de sais</td><td>Solução nova na faixa; a antiga chegou perto de 2.000 µS/cm</td><td>Improvável como causa da
+morte; a antiga estava forte para mudas no calor</td></tr>
+<tr><td>pH alto, que bloqueia nutrientes</td><td>pH lido de 7,4 a 7,8; nas duas soluções</td>
+<td><b>Provável.</b> Falta confirmar com medidor manual</td></tr>
+<tr><td>Luz insuficiente</td><td>Não medida; mudas alongadas e sem crescimento desde 26/11; lâmpada sem sinal de uso
+entre 04 e 08/12</td><td><b>Provável, e a que melhor explica mais de dez dias sem crescimento</b></td></tr>
+<tr><td>Calor na solução e no ar</td><td>Solução a 28,9 °C de mediana; ar a 28,7 °C</td>
+<td><b>Agravante.</b> Dentro do tolerável isoladamente, pior no fim de semana sem ar-condicionado</td></tr>
+<tr><td>Raízes sem contato com a solução, ou bomba parada</td><td>Não medido. A referência [1] diz que mudas secam rápido
+no NFT se a raiz não toca a solução</td><td><b>Não dá para descartar.</b> O murchamento de 05 a 07/12, com a sala
+fechada e quente, é compatível</td></tr>
+<tr><td>Falta de oxigênio ou doença de raiz</td><td>Não medido; solução acima de 28 °C favorece</td><td>Possível</td></tr>
+<tr><td>Umidade do ar ou CO₂</td><td>Umidade de 51 a 74%; CO₂ de 417 ppm para cima</td><td>Sem
+indício</td></tr>
+</table>
+
+<h2>8. O que medir e mudar antes de replantar</h2>
+<ol>
+<li><b>Medir o pH e a condutividade com os medidores manuais</b>, agora, na solução que está no balde, com a luz de
+cultivo apagada. Comparar com o painel. Isso confirma ou derruba a leitura de pH 7,4.</li>
+<li><b>Corrigir o pH para 5,5 a 6,0</b> com ácido próprio para hidroponia, depois de dissolver o adubo, e conferir de
+novo no dia seguinte: a água daqui puxa o pH para cima em poucas horas.</li>
+<li><b>Dar luz.</b> Ligar a luz de cultivo por 12 a 16 horas por dia, com temporizador, perto das plantas. Medir com
+um BH1750 na altura das mudas.</li>
+<li><b>Resolver a interferência da lâmpada no pH</b> antes de confiar no painel com a luz acesa (roteiro no caderno
+de 08/12).</li>
+<li><b>Olhar as raízes e a calha:</b> se a solução circula, se chega a todos os furos e se a raiz de cada muda toca
+a lâmina de água. Anotar o horário da bomba.</li>
+<li><b>Conferir o nível do balde</b> e marcar uma régua nele. Com o nível anotado, a subida da condutividade deixa de
+ser dúvida.</li>
+<li><b>Baixar a temperatura da solução:</b> balde claro, tampado e fora do sol; se possível, sala ventilada no fim de
+semana. O alvo é ficar abaixo de 26 °C.</li>
+<li><b>Calibrar o pH com tampões</b> e religar o <code>no8</code>, que está parado desde 04/12.</li>
+<li><b>Começar com solução mais fraca</b>, perto de 1.000 µS/cm, enquanto as mudas forem pequenas [1][3].</li>
+</ol>
+
+<h2>9. Limitações</h2>
+<ul>
+<li><b>Sem luz, vazão, nível nem oxigênio.</b> As duas causas que mais matam mudas em NFT, falta de luz e raiz seca,
+não são medidas. A análise só as alcança pelas fotos.</li>
+<li><b>pH sem calibração.</b> Vale a tendência; o valor absoluto tem incerteza de alguns décimos.</li>
+<li><b>Condutividade sem compensação de temperatura</b> e calibrada em dois pontos a cerca de 27,5 °C. A 29 °C lê
+perto de 1% a 3% acima do valor a 25 °C.</li>
+<li><b>Sala sem dados de 05 a 08/12.</b> A umidade e a temperatura do ar desses dias são inferidas da rotina
+anterior e da temperatura da solução.</li>
+<li><b>Fotos de baixa resolução</b>, com a câmera reposicionada entre os dias. O estado das plantas foi avaliado a
+olho, não medido.</li>
+<li><b>Sem registro do manejo:</b> data do transplante, variedade, receita das soluções, horário da bomba e uso da
+lâmpada não estão anotados. Com eles a análise fica mais firme.</li>
+<li><b>As faixas de referência</b> vêm de cultivo comercial em estufa. Servem de guia, não de limite exato para esta
+bancada.</li>
+</ul>
+
+<h2>10. Referências</h2>
+<ol class="ref">
+<li>SHARMA, A.; LEONBERGER, K.; GAUTHIER, N.; YING, Q. <i>Hydroponic Lettuce Production in Controlled Environments</i>.
+University of Kentucky, Center for Crop Diversification, CCD-CP-63. Faixas de pH, condutividade, temperatura do ar
+e luz; cuidado com a raiz no transplante.</li>
+<li>ANTONIO, I. C.; ARAÚJO, J. A. C. de. Perfil horizontal da temperatura diurna em cultivo de alface, no sistema de
+hidroponia NFT, em Jaboticabal (SP). <i>Científica</i>, Jaboticabal, v. 32, n. 1, p. 30-34, 2004. Cita Bliska Junior
+e Honório (1996) para o limite de 30 °C na solução e Sganzerla (1990) para a máxima do ar em torno de 30 °C.</li>
+<li>COMETTI, N. N.; BREMENKAMP, D. M.; GALON, K.; HELL, L. R.; ZANOTELLI, M. F. Resfriamento e concentração da solução
+nutritiva em cultivo hidropônico da alface. <i>Horticultura Brasileira</i>, v. 31, n. 2, 2013. Resfriamento a 26 °C,
+oxigênio dissolvido e condutividade em clima quente.</li>
+</ol>
+<p class="sub" style="margin-top: 10pt">Dados e programas: <code>validacao/analise-horta-2026-12-04-a-08/</code>
+(<code>exportar_dados.py</code>, <code>gerar_relatorio.py</code>, <code>dados/</code>).</p>
+</body></html>
