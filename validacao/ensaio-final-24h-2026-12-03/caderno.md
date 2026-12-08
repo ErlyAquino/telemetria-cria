@@ -164,8 +164,11 @@ Registro feito para servir de referência em ensaios futuros. A troca aconteceu 
 
 **Observação sobre os nós.** Nos boots novos de `no12` e `no13`, a primeira leitura que chegou ao servidor foi a de `seq` 3: as de `seq` 1 e 2 não chegaram. Em `no11` e `no10` a primeira foi a de `seq` 1. A causa não foi investigada. Não afeta o ensaio, que já estava encerrado.
 
+**Nota de 08/12/2026.** Nesse dia a luz de cultivo da horta, acesa por dez minutos, deslocou a tensão da sonda de pH em +0,22 V (−1,24 pH), um salto do mesmo tamanho do que aparece acima na linha do pH. Se a luz estava acesa na hora da troca, o valor de 6,25 pode não ser da solução nova. O registro está em `validacao/interferencia-luz-ph-2026-12-08/caderno.md`.
+
 **O que falta anotar** (a preencher pela coordenação):
 
+- Luz de cultivo acesa ou apagada em 04/12 por volta das 13h57: _a preencher_
 - Receita e marca da solução nova, e o volume colocado no balde: _a preencher_
 - pH e condutividade da solução nova medidos com os medidores manuais, com a hora: _a preencher_
 - Destino da solução antiga e motivo da troca: _a preencher_

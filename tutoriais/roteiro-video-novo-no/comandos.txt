@@ -1,0 +1,80 @@
+COMANDOS DO VÍDEO "DO SERVIDOR AO PRIMEIRO SENSOR", NA ORDEM
+Copie uma linha de cada vez. No terminal, cole com Ctrl + Shift + V.
+As linhas que começam com == são só títulos: não cole.
+
+
+==================================================================
+== CENA 2 · Baixar o projeto
+
+sudo apt update
+sudo apt install -y git
+sudo usermod -aG dialout $USER
+git clone https://github.com/ErlyAquino/telemetria-cria.git
+cd telemetria-cria
+
+
+==================================================================
+== CENA 3 · Rodar o instalador (pede cinco senhas, duas vezes cada)
+
+sudo bash servidor/base/instalar.sh
+
+
+==================================================================
+== CENA 4 · Node.js e bibliotecas do painel. Depois, REINICIAR o computador
+
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+source ~/.bashrc
+nvm install 22
+cd servidor
+npm install
+
+
+==================================================================
+== CENA 5 · Endereço do servidor e firewall (terminal novo, depois de reiniciar)
+
+hostname -I
+sudo ufw status
+
+
+==================================================================
+== CENA 6 · Ligar o painel (esta janela fica ocupada)
+
+systemctl is-active mosquitto influxdb chrony
+cd ~/telemetria-cria/servidor
+npm start
+
+
+==================================================================
+== CENA 7 · Nó de mentira (segunda aba: Ctrl + Shift + T). Ctrl + C desliga
+
+cd ~/telemetria-cria/servidor
+npm run simulador -- --intervalo 2
+
+== No navegador, o endereço da cena 5 seguido de :3000, por exemplo:
+
+http://192.168.0.10:3000
+
+
+==================================================================
+== CENA 8 · Software Arduino (na segunda aba, depois de baixar o AppImage)
+
+cd ~/telemetria-cria/firmware
+mkdir -p ~/Arduino/libraries
+cp -r biblioteca-cria ~/Arduino/libraries/CriaTelemetria
+chmod +x ~/Downloads/arduino-ide_*_Linux_64bit.AppImage
+~/Downloads/arduino-ide_*_Linux_64bit.AppImage
+
+== Para colar em Arquivo -> Preferências -> URLs do Gerenciador de Placas Adicionais:
+
+https://espressif.github.io/arduino-esp32/package_esp32_index.json
+
+
+==================================================================
+== CENA 10 · Conteúdo da guia credenciais.h (troque os quatro valores)
+
+#define WIFI_SSID    "nome-do-wifi"
+#define WIFI_SENHA   "senha-do-wifi"
+#define MQTT_HOST    "192.168.0.10"
+#define MQTT_PORTA   1883
+#define MQTT_USUARIO "teste"
+#define MQTT_SENHA   "senha-do-projeto"
