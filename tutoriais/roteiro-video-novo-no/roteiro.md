@@ -103,7 +103,7 @@ O roteiro usa **um computador só** para o servidor, o software Arduino e a grav
 As três "visões" são o que o OBS chama de **cenas**. Aqui elas têm outro nome para não confundir com as cenas do roteiro.
 
 - **São dois arquivos de gravação.** A parte 1 termina reiniciando o computador. Pare a gravação antes de reiniciar e comece um arquivo novo na parte 2.
-- **Pause nas esperas.** Levam minutos: o `git clone` (cerca de 200 MB, por causa das fotos da horta; de 5 a 10 minutos, ou mais numa internet lenta), o instalador, o `nvm install 22`, o `npm install`, o download do software Arduino, a instalação da placa ESP32 e o primeiro envio para a placa. Se o botão de pausa não aparecer, mude a qualidade da gravação nas **Configurações** do OBS, na parte de saída.
+- **Pause nas esperas.** O `git clone` é rápido (cerca de 20 MB, menos de um minuto). Levam minutos: o instalador, o `nvm install 22`, o `npm install`, o download do software Arduino, a instalação da placa ESP32 e o primeiro envio para a placa. Se o botão de pausa não aparecer, mude a qualidade da gravação nas **Configurações** do OBS, na parte de saída.
 - **Cole os comandos.** O arquivo `comandos.txt`, nesta pasta, tem todos os comandos na ordem. Deixe-o aberto fora da área gravada e cole com `Ctrl` + `Shift` + `V`.
 - **Senhas fora da tela.** O instalador não mostra as senhas digitadas; por isso, pode ser gravado. A guia `credenciais.h` mostra: grave a cena 10 com valores de exemplo e, com a gravação pausada antes da cena 11, troque pelos de verdade e volte para a primeira guia. Nunca abra o arquivo `.env` durante a gravação.
 - **Grave a abertura por último.** A cena 1 mostra o painel funcionando, que só existe no fim.
@@ -138,7 +138,7 @@ ls ~/telemetria-cria/servidor/base/instalar.sh
 | `sudo apt install -y git` | Instala o Git, o programa que baixa o projeto |
 | `sudo usermod -aG dialout $USER` | Deixa o seu usuário conversar com a placa pelo cabo USB. Digite exatamente assim, com `$USER`. Só vale depois de reiniciar o computador, o que será feito na cena 4 |
 | `cd ~` | Vai para a sua pasta pessoal (se o terminal já estiver nela, nada muda). O projeto precisa ficar nela |
-| `git clone --depth 1 ...` | Baixa o projeto para a pasta `telemetria-cria`. São cerca de 200 MB e leva de 5 a 10 minutos: pause a gravação e espere o terminal voltar a mostrar a linha de comando |
+| `git clone --depth 1 ...` | Baixa o projeto para a pasta `telemetria-cria`. São cerca de 20 MB e leva menos de um minuto: espere o terminal voltar a mostrar a linha de comando |
 | `ls ~/telemetria-cria/...` | Confere se o download terminou. A resposta certa é o caminho do arquivo, terminado em `instalar.sh` |
 
 **Aparece:** na primeira vez, o `sudo` pede a senha. No Linux Mint aparecem asteriscos enquanto ela é digitada: digite e aperte `Enter`. Durante o download, o terminal mostra porcentagens subindo; ele acabou quando voltar a linha de comando. A resposta certa do último comando é uma linha só, parecida com `/home/SEU_USUARIO/telemetria-cria/servidor/base/instalar.sh`.
@@ -149,7 +149,7 @@ ls ~/telemetria-cria/servidor/base/instalar.sh
 rm -rf ~/telemetria-cria
 ```
 
-> **Fala:** Abrimos o terminal com Control, Alt, T. O sudo pede a senha do computador, porque instalar programas é tarefa de administrador. Os dois primeiros comandos instalam o Git, o programa que baixa o projeto. O terceiro libera o cabo USB, e só vale depois de reiniciar. Depois vamos para a pasta pessoal, a do nosso usuário, e baixamos o projeto. Isso leva alguns minutos. O último comando confere o download: se ele mostrar o arquivo do instalador, deu certo.
+> **Fala:** Abrimos o terminal com Control, Alt, T. O sudo pede a senha do computador, porque instalar programas é tarefa de administrador. Os dois primeiros comandos instalam o Git, o programa que baixa o projeto. O terceiro libera o cabo USB, e só vale depois de reiniciar. Depois vamos para a pasta pessoal, a do nosso usuário, e baixamos o projeto. É rápido. O último comando confere o download: se ele mostrar o arquivo do instalador, deu certo.
 
 ### Cena 3 · Rodar o instalador (1:00 a 1:50)
 
@@ -263,11 +263,11 @@ No navegador, digite o endereço anotado na cena 5, seguido de `:3000`:
 http://192.168.0.10:3000
 ```
 
-**Aparece:** o cartão `teste/no1`, on-line, com o gráfico andando. O painel também mostra um cartão `teste/no10`, sem medidas: são as fotos da horta da escola, que vêm junto com o projeto.
+**Aparece:** o cartão `teste/no1`, on-line, com o gráfico andando.
 
 **Depois:** volte à aba do simulador e aperte `Ctrl` + `C`. O cartão `teste/no1` fica off-line.
 
-> **Fala:** Antes de montar qualquer placa, testamos o servidor. Numa segunda aba do terminal, ligamos o simulador: um nó de mentira, que envia uma temperatura inventada a cada dois segundos. No navegador, digitamos o endereço do servidor, dois pontos, três mil. O cartão do nó um apareceu, com o gráfico andando. O outro cartão traz as fotos da horta. O servidor funciona, e o painel abre assim em qualquer celular ou computador da mesma rede. Desligamos o simulador com Control e C.
+> **Fala:** Antes de montar qualquer placa, testamos o servidor. Numa segunda aba do terminal, ligamos o simulador: um nó de mentira, que envia uma temperatura inventada a cada dois segundos. No navegador, digitamos o endereço do servidor, dois pontos, três mil. O cartão do nó um apareceu, com o gráfico andando. O servidor funciona, e o painel abre assim em qualquer celular ou computador da mesma rede. Desligamos o simulador com Control e C.
 
 ## Parte 4 · O primeiro sensor
 

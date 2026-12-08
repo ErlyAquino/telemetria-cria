@@ -5,7 +5,7 @@ As linhas que começam com == são só títulos: não cole.
 
 
 ==================================================================
-== CENA 2 · Baixar o projeto (o download leva de 5 a 10 minutos; a última linha
+== CENA 2 · Baixar o projeto (o download leva menos de um minuto; a última linha
 == confere se ele terminou: a resposta certa termina em instalar.sh)
 
 sudo apt update

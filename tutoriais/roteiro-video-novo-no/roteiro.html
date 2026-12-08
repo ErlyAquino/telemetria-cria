@@ -612,13 +612,13 @@ Aqui elas têm outro nome para não confundir com as cenas do roteiro.</p>
 <li><strong>São dois arquivos de gravação.</strong> A parte 1 termina
 reiniciando o computador. Pare a gravação antes de reiniciar e comece um
 arquivo novo na parte 2.</li>
-<li><strong>Pause nas esperas.</strong> Levam minutos: o
-<code>git clone</code> (cerca de 200 MB, por causa das fotos da horta;
-de 5 a 10 minutos, ou mais numa internet lenta), o instalador, o
-<code>nvm install 22</code>, o <code>npm install</code>, o download do
-software Arduino, a instalação da placa ESP32 e o primeiro envio para a
-placa. Se o botão de pausa não aparecer, mude a qualidade da gravação
-nas <strong>Configurações</strong> do OBS, na parte de saída.</li>
+<li><strong>Pause nas esperas.</strong> O <code>git clone</code> é
+rápido (cerca de 20 MB, menos de um minuto). Levam minutos: o
+instalador, o <code>nvm install 22</code>, o <code>npm install</code>, o
+download do software Arduino, a instalação da placa ESP32 e o primeiro
+envio para a placa. Se o botão de pausa não aparecer, mude a qualidade
+da gravação nas <strong>Configurações</strong> do OBS, na parte de
+saída.</li>
 <li><strong>Cole os comandos.</strong> O arquivo
 <code>comandos.txt</code>, nesta pasta, tem todos os comandos na ordem.
 Deixe-o aberto fora da área gravada e cole com <code>Ctrl</code> +
@@ -688,8 +688,8 @@ muda). O projeto precisa ficar nela</td>
 <tr class="odd">
 <td><code>git clone --depth 1 ...</code></td>
 <td>Baixa o projeto para a pasta <code>telemetria-cria</code>. São cerca
-de 200 MB e leva de 5 a 10 minutos: pause a gravação e espere o terminal
-voltar a mostrar a linha de comando</td>
+de 20 MB e leva menos de um minuto: espere o terminal voltar a mostrar a
+linha de comando</td>
 </tr>
 <tr class="even">
 <td><code>ls ~/telemetria-cria/...</code></td>
@@ -717,8 +717,8 @@ pede a senha do computador, porque instalar programas é tarefa de
 administrador. Os dois primeiros comandos instalam o Git, o programa que
 baixa o projeto. O terceiro libera o cabo USB, e só vale depois de
 reiniciar. Depois vamos para a pasta pessoal, a do nosso usuário, e
-baixamos o projeto. Isso leva alguns minutos. O último comando confere o
-download: se ele mostrar o arquivo do instalador, deu certo.</p>
+baixamos o projeto. É rápido. O último comando confere o download: se
+ele mostrar o arquivo do instalador, deu certo.</p>
 </blockquote>
 <h3 id="cena-3--rodar-o-instalador-100-a-150">Cena 3 · Rodar o
 instalador (1:00 a 1:50)</h3>
@@ -905,9 +905,7 @@ servidor sem nenhuma placa. O terminal mostra uma linha por leitura.</p>
 <code>:3000</code>:</p>
 <pre><code>http://192.168.0.10:3000</code></pre>
 <p><strong>Aparece:</strong> o cartão <code>teste/no1</code>, on-line,
-com o gráfico andando. O painel também mostra um cartão
-<code>teste/no10</code>, sem medidas: são as fotos da horta da escola,
-que vêm junto com o projeto.</p>
+com o gráfico andando.</p>
 <p><strong>Depois:</strong> volte à aba do simulador e aperte
 <code>Ctrl</code> + <code>C</code>. O cartão <code>teste/no1</code> fica
 off-line.</p>
@@ -916,10 +914,9 @@ off-line.</p>
 servidor. Numa segunda aba do terminal, ligamos o simulador: um nó de
 mentira, que envia uma temperatura inventada a cada dois segundos. No
 navegador, digitamos o endereço do servidor, dois pontos, três mil. O
-cartão do nó um apareceu, com o gráfico andando. O outro cartão traz as
-fotos da horta. O servidor funciona, e o painel abre assim em qualquer
-celular ou computador da mesma rede. Desligamos o simulador com Control
-e C.</p>
+cartão do nó um apareceu, com o gráfico andando. O servidor funciona, e
+o painel abre assim em qualquer celular ou computador da mesma rede.
+Desligamos o simulador com Control e C.</p>
 </blockquote>
 <h2 id="parte-4--o-primeiro-sensor">Parte 4 · O primeiro sensor</h2>
 <h3 id="cena-8--preparar-o-software-arduino-415-a-510">Cena 8 · Preparar

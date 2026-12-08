@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 # Envia para o GitHub (ramo main) as fotos novas de servidor/imagens/.
 #
+# DESLIGADO em 08/12/2026: as fotos saíram do main e ficam só no disco do servidor,
+# para o download do projeto ser pequeno. O timer foi desativado no servidor
+# (systemctl --user disable --now telemetria-fotos.timer). Não o reative sem decisão
+# da coordenação: cada envio volta a pôr as fotos no GitHub.
+#
 # Não mexe na pasta de trabalho nem no ramo em que o repositório está: monta o
 # commit num índice temporário, em cima do main do GitHub, e envia só ele.
 # Foto apagada do disco continua no GitHub (o script só acrescenta).
