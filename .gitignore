@@ -27,6 +27,9 @@ dados/*.csv
 dados/*.log
 *.db
 
+# Fotos recebidas dos nós: ficam só no disco do servidor (saíram do main em 08/12/2026)
+servidor/imagens/
+
 # Estado local do nó simulado (contador de boot)
 servidor/ferramentas/.estado/
 

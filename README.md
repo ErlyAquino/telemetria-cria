@@ -41,7 +41,7 @@ sudo apt update && sudo apt install -y git
 sudo usermod -aG dialout $USER
 ```
 
-**1.3 Baixe o projeto** para a sua pasta pessoal, que é a pasta do seu usuário; o terminal a escreve como `~`. São cerca de 200 MB, por causa das fotos da horta: leva de 5 a 10 minutos, ou mais numa internet lenta. Enquanto baixa, o terminal mostra porcentagens subindo. O download acabou quando voltar a aparecer, embaixo, a linha que termina em `$`, à espera do próximo comando. **Não feche o terminal nem rode outro comando antes disso.**
+**1.3 Baixe o projeto** para a sua pasta pessoal, que é a pasta do seu usuário; o terminal a escreve como `~`. São cerca de 20 MB: leva menos de um minuto, ou alguns minutos numa internet lenta. Enquanto baixa, o terminal mostra porcentagens subindo. O download acabou quando voltar a aparecer, embaixo, a linha que termina em `$`, à espera do próximo comando. **Não feche o terminal nem rode outro comando antes disso.**
 
 ```bash
 cd ~ && git clone --depth 1 https://github.com/ErlyAquino/telemetria-cria.git
@@ -180,7 +180,7 @@ cd ~/telemetria-cria/servidor && npm run simulador -- --intervalo 2
 http://192.168.0.10:3000
 ```
 
-O cartão `teste/no1` aparece on-line, com o gráfico andando. O painel também mostra um cartão `teste/no10`, sem medidas: são as fotos da horta da escola, que vêm junto com o projeto. Para desligar o simulador, volte à aba dele e aperte <kbd>Ctrl</kbd> + <kbd>C</kbd>.
+O cartão `teste/no1` aparece on-line, com o gráfico andando. Para desligar o simulador, volte à aba dele e aperte <kbd>Ctrl</kbd> + <kbd>C</kbd>.
 
 ### 4. Conectar o primeiro sensor
 

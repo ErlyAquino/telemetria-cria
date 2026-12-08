@@ -389,7 +389,7 @@ git clone --depth 1 https://github.com/ErlyAquino/telemetria-cria.git
 ls ~/telemetria-cria/servidor/base/instalar.sh
 ```
 
-O projeto fica em `~/telemetria-cria`, na sua pasta pessoal, e os comandos do servidor neste guia trazem esse caminho completo, para funcionarem em qualquer terminal. O download tem cerca de 200 MB, por causa das fotos da horta, e leva de 5 a 10 minutos: espere o terminal voltar a mostrar a linha de comando. O último comando confere se o download terminou: a resposta certa é o caminho do arquivo, terminado em `instalar.sh`. Se ele responder `Arquivo ou diretório inexistente`, o download não terminou: apague a pasta incompleta (`rm -rf ~/telemetria-cria`) e repita os três comandos.
+O projeto fica em `~/telemetria-cria`, na sua pasta pessoal, e os comandos do servidor neste guia trazem esse caminho completo, para funcionarem em qualquer terminal. O download tem cerca de 20 MB e leva menos de um minuto: espere o terminal voltar a mostrar a linha de comando. O último comando confere se o download terminou: a resposta certa é o caminho do arquivo, terminado em `instalar.sh`. Se ele responder `Arquivo ou diretório inexistente`, o download não terminou: apague a pasta incompleta (`rm -rf ~/telemetria-cria`) e repita os três comandos.
 
 No Windows, use o **Git Bash** ou o PowerShell. Os comandos do gateway e da calibração partem **da raiz do repositório**: antes deles, rode `cd ~/telemetria-cria`. Quem clonou em outra pasta (o Tutorial 00 usa `~/Projetos`) troca `~/telemetria-cria` pelo próprio caminho.
 
