@@ -13,7 +13,7 @@ O painel web (Node.js) entra na Etapa 2 e usa estes três.
 ## Antes de instalar
 
 - Um computador com **Ubuntu 22.04 ou mais novo**, ou **Debian 12 ou mais novo**, ligado à internet durante a instalação. Depois, o servidor funciona sem internet. O script foi testado no Ubuntu 26.04, onde instalou o Mosquitto 2.0.22, o chrony 4.8 e o InfluxDB 2.9.1.
-- Este repositório clonado nesse computador (tutorial em `tutoriais/00-conta-github-e-git.md`).
+- Este repositório clonado na pasta pessoal desse computador, em `~/telemetria-cria` (passo 1.3 do README da raiz). Os comandos abaixo usam esse caminho; quem clonou em outro lugar troca pelo próprio caminho.
 - As senhas que serão criadas, anotadas num lugar seguro, fora do repositório:
   - uma para cada usuário MQTT: `servidor`, `ar`, `horta` e `teste`;
   - uma para o administrador do InfluxDB, com pelo menos 8 caracteres.
@@ -22,13 +22,13 @@ As senhas aceitam letras sem acento, algarismos e os sinais `. _ @ % + = : , ! ?
 
 ## Instalação
 
-Na raiz do repositório:
+Em qualquer pasta:
 
 ```bash
-sudo bash servidor/base/instalar.sh
+sudo bash ~/telemetria-cria/servidor/base/instalar.sh
 ```
 
-Num Debian instalado com senha de root, o `sudo` pode não existir. Nesse caso, entre como root com `su -`, vá até a pasta do repositório e rode o mesmo comando sem o `sudo`.
+Num Debian instalado com senha de root, o `sudo` pode não existir. Nesse caso, entre como root com `su -` e rode `bash /home/SEU_USUARIO/telemetria-cria/servidor/base/instalar.sh` (para o root, o `~` é outra pasta).
 
 O script faz, em ordem:
 
@@ -44,11 +44,12 @@ O script pode ser rodado de novo: usuários, senhas e configuração do InfluxDB
 
 ### O autoteste
 
-No fim, o script confere três coisas e escreve `OK` ou `FALHA` em cada uma:
+No fim, o script confere quatro coisas e precisa mostrar quatro linhas com `OK` (as três primeiras podem dizer `FALHA`):
 
 - o usuário `servidor` recebe o que o projeto `teste` publica;
 - o usuário `teste` não consegue publicar no projeto `horta` (a ACL funciona);
-- o broker recusa quem chega sem usuário e senha.
+- o broker recusa quem chega sem usuário e senha;
+- o InfluxDB responde.
 
 ## Depois de instalar
 
@@ -58,7 +59,7 @@ No fim, o script confere três coisas e escreve `OK` ou `FALHA` em cada uma:
 
 ## Como testar com o nó simulado
 
-O nó simulado faz o papel de um ESP32 enquanto as placas não chegam. Ele fica em `servidor/ferramentas/no-simulado.js` e precisa do Node.js 22 ou mais novo. No Ubuntu, instale o Node.js LTS pelo site oficial ([nodejs.org](https://nodejs.org/)), porque a versão do `apt` costuma ser antiga.
+O nó simulado faz o papel de um ESP32 enquanto as placas não chegam. Ele fica em `servidor/ferramentas/no-simulado.js` e precisa do Node.js 22 ou mais novo. No Ubuntu, instale o Node.js 22 pelo nvm (passo 1.5 do README da raiz), porque a versão do `apt` costuma ser antiga.
 
 Num terminal, acompanhe tudo o que chega ao broker, com o usuário do servidor:
 
@@ -68,9 +69,10 @@ mosquitto_sub -h localhost -u servidor -P 'SENHA_DO_SERVIDOR' -t 'cria/#' -v -c 
 
 O `-c -i observador` abre uma sessão persistente: se este terminal ou o broker cair, o broker guarda as leituras que chegarem nesse meio-tempo e as entrega quando o observador voltar. O servidor da telemetria assina do mesmo jeito, com QoS 0 (veja `decisoes/2026-10-18-servidor-assina-com-qos-0.md`). Quando terminar os testes, apague essa sessão para o broker não seguir guardando mensagens para ela: rode o mesmo comando sem o `-c` e feche com Ctrl+C.
 
-Em outro terminal, dentro da pasta `servidor/`:
+Em outro terminal:
 
 ```bash
+cd ~/telemetria-cria/servidor
 npm install
 npm run simulador
 ```

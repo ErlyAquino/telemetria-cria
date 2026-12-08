@@ -42,9 +42,9 @@ Cada nó precisa de um nome só dele. Dois nós com o mesmo projeto e o mesmo n�
 
 ## Instalação
 
-A biblioteca depende da **PubSubClient** (Nick O'Leary), a mesma da Oficina 4, e do núcleo **esp32** da Espressif, versão 3.
+A biblioteca depende da **PubSubClient** (Nick O'Leary), a mesma da Oficina 4, e do núcleo **esp32** da Espressif, versão 3.3.12 (a versão 4 ainda não foi testada).
 
-- **Arduino IDE:** copie a pasta `firmware/biblioteca-cria` para a subpasta `libraries` do *Local do sketchbook* (veja em *Arquivo → Preferências*) e reinicie a IDE. Ela aparece como *CriaTelemetria*, e o exemplo fica em *Arquivo → Exemplos → CriaTelemetria*.
+- **Arduino IDE:** copie a pasta `firmware/biblioteca-cria` para a subpasta `libraries` da *Localização do Caderno de Esboços* (veja em *Arquivo → Preferências*), com o nome `CriaTelemetria`, e reinicie a IDE. No Linux: `mkdir -p ~/Arduino/libraries && cp -rT ~/telemetria-cria/firmware/biblioteca-cria ~/Arduino/libraries/CriaTelemetria`. Ela aparece como *CriaTelemetria*, e o exemplo fica em *Arquivo → Exemplos → CriaTelemetria*.
 - **arduino-cli:** aponte para a pasta na hora de compilar:
 
 ```bash

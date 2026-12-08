@@ -295,6 +295,13 @@ display: block;
 overflow-x: auto;
 }
 }
+
+@media print {
+pre > code.sourceCode > span {
+text-indent: 0;
+padding-left: 0;
+}
+}
 </style>
 </head>
 <body>
@@ -315,7 +322,7 @@ overflow-x: auto;
 instalação no Windows e no Linux, o servidor, o painel e os nós de
 medição</p>
 <p class="author">ETE Epitácio Pessoa · projeto FACEPE ARC-0645</p>
-<p class="date">Versão de 24/11/2026</p>
+<p class="date">Versão de 08/12/2026</p>
 </header>
 <nav id="TOC" role="doc-toc">
 <ul>
@@ -1391,7 +1398,7 @@ instalar)</td>
 <td>Compilar e gravar as placas</td>
 </tr>
 <tr class="odd">
-<td><strong>Núcleo esp32</strong> (versão 3.3.x)</td>
+<td><strong>Núcleo esp32</strong> (versão 3.3.12)</td>
 <td>Pelo Gerenciador de Placas da IDE</td>
 <td>Igual</td>
 <td>Compilar para o ESP32</td>
@@ -1497,24 +1504,37 @@ nome e a senha da rede Wi-Fi da telemetria.</p>
 Ele precisa ser clonado no servidor e no computador de desenvolvimento.
 O passo a passo do Git, da conta no GitHub e do fluxo de trabalho está
 no <a href="00-conta-github-e-git.md">Tutorial 00</a>; em resumo:</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/ErlyAquino/telemetria-cria.git</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> telemetria-cria</span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone <span class="at">--depth</span> 1 https://github.com/ErlyAquino/telemetria-cria.git</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> ~/telemetria-cria/servidor/base/instalar.sh</span></code></pre></div>
+<p>O projeto fica em <code>~/telemetria-cria</code>, na sua pasta
+pessoal, e os comandos do servidor neste guia trazem esse caminho
+completo, para funcionarem em qualquer terminal. O download tem cerca de
+200 MB, por causa das fotos da horta, e leva de 5 a 10 minutos: espere o
+terminal voltar a mostrar a linha de comando. O último comando confere
+se o download terminou: a resposta certa é o caminho do arquivo,
+terminado em <code>instalar.sh</code>. Se ele responder
+<code>Arquivo ou diretório inexistente</code>, o download não terminou:
+apague a pasta incompleta (<code>rm -rf ~/telemetria-cria</code>) e
+repita os três comandos.</p>
 <p>No Windows, use o <strong>Git Bash</strong> ou o PowerShell. Os
-comandos deste guia partem <strong>da raiz do repositório</strong> (a
-pasta <code>telemetria-cria</code>). Os do servidor da telemetria
-começam com <code>cd servidor</code>: se o terminal já estiver nessa
-pasta, pule essa linha.</p>
+comandos do gateway e da calibração partem <strong>da raiz do
+repositório</strong>: antes deles, rode
+<code>cd ~/telemetria-cria</code>. Quem clonou em outra pasta (o
+Tutorial 00 usa <code>~/Projetos</code>) troca
+<code>~/telemetria-cria</code> pelo próprio caminho.</p>
 <h2 id="13-o-servidor-linux">13. O servidor (Linux)</h2>
 <h3 id="131-o-servidor-base-broker-hora-e-banco">13.1 O servidor base:
 broker, hora e banco</h3>
-<p>No servidor, na raiz do repositório, com o computador ligado à
-internet:</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> bash servidor/base/instalar.sh</span></code></pre></div>
+<p>No servidor, com o computador ligado à internet. O comando funciona
+em qualquer pasta:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> bash ~/telemetria-cria/servidor/base/instalar.sh</span></code></pre></div>
 <p>Num Debian instalado com senha de root, o <code>sudo</code> pode não
-existir: entre como root com <code>su -</code>, vá até a pasta do
-repositório e rode o mesmo comando sem o <code>sudo</code>. Os outros
-comandos deste guia usam o <code>sudo</code>: ainda como root, instale-o
-e dê a permissão ao seu usuário com
+existir: entre como root com <code>su -</code> e rode
+<code>bash /home/SEU_USUARIO/telemetria-cria/servidor/base/instalar.sh</code>
+(para o root, o <code>~</code> é outra pasta). Os outros comandos deste
+guia usam o <code>sudo</code>: ainda como root, instale-o e dê a
+permissão ao seu usuário com
 <code>apt install sudo &amp;&amp; usermod -aG sudo SEU_USUARIO</code>.
 Quando o script terminar, saia do root com <code>exit</code>, saia da
 sua conta e entre de novo: os passos seguintes são feitos com o seu
@@ -1543,14 +1563,15 @@ letras sem acento, algarismos e os sinais
 <code>. _ @ % + = : , ! ? -</code>. Outros sinais, como <code>#</code>,
 aspas e barra invertida, são recusados porque mudariam a senha no
 caminho até os arquivos de configuração.</p>
-<p>No fim, o autoteste escreve <code>OK</code> ou <code>FALHA</code> em
-três conferências:</p>
+<p>No fim, o autoteste precisa mostrar quatro linhas com <code>OK</code>
+(as três primeiras podem dizer <code>FALHA</code>):</p>
 <ul>
 <li>o usuário <code>servidor</code> recebe o que o projeto
 <code>teste</code> publica;</li>
 <li>o usuário <code>teste</code> não consegue publicar no projeto
 <code>horta</code> (a ACL funciona);</li>
-<li>o broker recusa quem chega sem usuário e senha.</li>
+<li>o broker recusa quem chega sem usuário e senha;</li>
+<li>o InfluxDB responde.</li>
 </ul>
 <p>O script também cria o arquivo <strong><code>.env</code></strong> na
 raiz do repositório, com a senha do <code>servidor</code>, a do
@@ -1597,9 +1618,9 @@ Em <a href="https://nodejs.org/en/download">nodejs.org</a> há outras
 formas de instalar, se a escola preferir.</p>
 <h3 id="133-as-bibliotecas-do-servidor">13.3 As bibliotecas do
 servidor</h3>
-<p>A partir da raiz do repositório, uma única vez (e de novo sempre que
-o <code>package.json</code> mudar):</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> servidor</span>
+<p>Uma única vez (e de novo sempre que o <code>package.json</code>
+mudar):</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/telemetria-cria/servidor</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> install</span></code></pre></div>
 <p>O <code>npm install</code> baixa as bibliotecas para
 <code>servidor/node_modules</code>. A partir daqui o servidor está
@@ -1745,8 +1766,8 @@ biblioteca <code>pyserial</code> e o acesso à porta serial.</p>
 aceite os drivers que ele oferecer.</p></li>
 <li><p><strong>Linux:</strong> baixe o AppImage, dê permissão de
 execução e abra:</p>
-<div class="sourceCode" id="cb14"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> +x arduino-ide_<span class="pp">*</span>_Linux_64bit.AppImage</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./arduino-ide_*_Linux_64bit.AppImage</span></span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> +x ~/Downloads/arduino-ide_<span class="pp">*</span>_Linux_64bit.AppImage</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="ex">~/Downloads/arduino-ide_*_Linux_64bit.AppImage</span></span></code></pre></div>
 <p>Se o AppImage não abrir, falta a biblioteca FUSE:
 <code>sudo apt install libfuse2</code> no Ubuntu 22.04 e no Debian 12;
 <code>sudo apt install libfuse2t64</code> no Ubuntu 24.04 ou mais novo e
@@ -1754,11 +1775,11 @@ no Debian 13.</p>
 <p>No Ubuntu 24.04 ou mais novo, se o terminal mostrar um erro sobre
 <code>chrome-sandbox</code> ou <em>SUID sandbox helper</em>, abra a IDE
 com
-<code>./arduino-ide_*_Linux_64bit.AppImage --no-sandbox</code>.</p></li>
+<code>~/Downloads/arduino-ide_*_Linux_64bit.AppImage --no-sandbox</code>.</p></li>
 </ul></li>
 <li><p><strong>Núcleo do ESP32.</strong> Em <em>Arquivo →
-Preferências</em>, no campo <em>URLs adicionais do Gerenciador de
-Placas</em>, cole:</p>
+Preferências</em>, no campo <em>URLs do Gerenciador de Placas
+Adicionais</em>, cole:</p>
 <pre><code>https://espressif.github.io/arduino-esp32/package_esp32_index.json</code></pre>
 <p>Em <em>Ferramentas → Placa → Gerenciador de Placas</em>, procure
 <strong>esp32</strong> da <strong>Espressif Systems</strong>. No seletor
@@ -1768,21 +1789,23 @@ por padrão a versão 4, lançada em novembro de 2026, que muda partes do
 núcleo e ainda não foi testada com a CriaTelemetria. O download é grande
 (centenas de MB).</p></li>
 <li><p><strong>Bibliotecas.</strong> Em <em>Ferramentas → Gerenciar
-Bibliotecas</em>, instale:</p>
+bibliotecas</em>, instale:</p>
 <ul>
 <li><strong>OneWire</strong>, de Jim Studt e outros;</li>
 <li><strong>DallasTemperature</strong>, de Miles Burton;</li>
 <li><strong>PubSubClient</strong>, de Nick O’Leary (para o Wi-Fi).</li>
 </ul></li>
 <li><p><strong>A biblioteca da rede.</strong> Veja em <em>Arquivo →
-Preferências</em> o <em>Local do sketchbook</em>. Copie a pasta
-<code>firmware/biblioteca-cria</code> do repositório para a subpasta
-<code>libraries</code> desse local e reinicie a IDE. Ela aparece como
-<strong>CriaTelemetria</strong>, com os exemplos em <em>Arquivo →
-Exemplos → CriaTelemetria</em>. No Windows com OneDrive, o local pode
-não ser <code>Documentos\Arduino</code>: use o que a IDE mostrar. Quando
-o repositório trouxer uma versão nova da biblioteca, copie a pasta de
-novo.</p></li>
+Preferências</em> a <em>Localização do Caderno de Esboços</em>. Copie a
+pasta <code>firmware/biblioteca-cria</code> do repositório para a
+subpasta <code>libraries</code> desse local, com o nome
+<code>CriaTelemetria</code>, e reinicie a IDE. No Linux, o comando
+<code>mkdir -p ~/Arduino/libraries &amp;&amp; cp -rT ~/telemetria-cria/firmware/biblioteca-cria ~/Arduino/libraries/CriaTelemetria</code>
+faz essa cópia. Ela aparece como <strong>CriaTelemetria</strong>, com os
+exemplos em <em>Arquivo → Exemplos → CriaTelemetria</em>. No Windows com
+OneDrive, o local pode não ser <code>Documentos\Arduino</code>: use o
+que a IDE mostrar. Quando o repositório trouxer uma versão nova da
+biblioteca, copie a pasta de novo.</p></li>
 </ol>
 <p>Quem prefere a linha de comando pode usar o
 <strong>arduino-cli</strong> no lugar da IDE; o comando de compilação
@@ -1846,8 +1869,8 @@ estiver, suba-o e veja o motivo (o exemplo é o do broker):</p>
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> journalctl <span class="at">-u</span> mosquitto <span class="at">-n</span> 50</span></code></pre></div>
 <h2 id="17-iniciar-o-servidor-da-telemetria">17. Iniciar o servidor da
 telemetria</h2>
-<p>A partir da raiz do repositório:</p>
-<div class="sourceCode" id="cb21"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> servidor</span>
+<p>Em qualquer terminal:</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/telemetria-cria/servidor</span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> start</span></code></pre></div>
 <p>O terminal mostra algo assim:</p>
 <pre><code>InfluxDB: respondendo em http://localhost:8086
@@ -1933,9 +1956,10 @@ do seletor</td>
 simulado</h2>
 <p>O <strong>nó simulado</strong> faz o papel de um ESP32: conecta no
 broker com o usuário do projeto <code>teste</code> e publica uma
-temperatura a cada 10 s. Com o servidor rodando, abra outro terminal e,
-na pasta <code>servidor/</code>:</p>
-<div class="sourceCode" id="cb25"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run simulador</span></code></pre></div>
+temperatura a cada 10 s. Com o servidor rodando, abra outro terminal e
+rode:</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/telemetria-cria/servidor</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run simulador</span></code></pre></div>
 <p>O terminal mostra uma linha por leitura, e o cartão
 <code>teste/no1</code> aparece on-line no painel, com o gráfico
 crescendo. Ctrl+C encerra o simulador, e o nó passa a off-line.</p>
@@ -1973,30 +1997,32 @@ chegarem e as entrega na volta.</li>
 <li><strong>Reiniciar:</strong> <code>npm start</code> de novo. A linha
 do MQTT passa a dizer <code>(sessão anterior retomada)</code>.</li>
 <li><strong>Atualizar:</strong> pare o servidor com Ctrl+C, rode
-<code>git pull</code> na raiz do repositório e, na pasta
-<code>servidor/</code>, <code>npm install</code> e
-<code>npm start</code>.</li>
+<code>cd ~/telemetria-cria &amp;&amp; git pull</code> e depois
+<code>cd ~/telemetria-cria/servidor &amp;&amp; npm install &amp;&amp; npm start</code>.</li>
 </ul>
-<p>O <code>npm start</code> precisa ficar rodando. O repositório ainda
-não traz o serviço do sistema que sobe o servidor da telemetria sozinho
-quando o computador liga; ele está sendo preparado e será documentado em
-<code>servidor/base/README.md</code>. Até lá, há duas saídas:</p>
+<p>O <code>npm start</code> precisa ficar rodando. Para o servidor subir
+sozinho com o computador, o repositório traz um serviço do usuário
+(<code>servidor/ferramentas/systemd/telemetria-servidor.service</code>),
+em uso no servidor da escola desde 03/12/2026; a instalação, passo a
+passo, está na parte 5 do <a href="../README.md#5-fazer-o-painel-ligar-sozinho">README</a>. Há ainda
+duas alternativas:</p>
 <ul>
 <li><p><strong><code>tmux</code></strong>, para o servidor continuar
 rodando depois de fechar o terminal ou a sessão SSH:</p>
 <div class="sourceCode" id="cb29"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install tmux</span>
 <span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tmux</span> new <span class="at">-s</span> telemetria</span>
-<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> servidor <span class="kw">&amp;&amp;</span> <span class="ex">npm</span> start</span></code></pre></div>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/telemetria-cria/servidor <span class="kw">&amp;&amp;</span> <span class="ex">npm</span> start</span></code></pre></div>
 <p>Saia com Ctrl+B e depois D; volte com
 <code>tmux attach -t telemetria</code>. Depois de reiniciar o
 computador, é preciso repetir.</p></li>
 <li><p><strong>Um serviço do systemd feito à mão.</strong> O modelo
 abaixo é um ponto de partida, ainda não testado no servidor da escola.
-Troque <code>USUARIO</code> pelo dono do repositório, e os dois caminhos
-pelos do seu computador (<code>which node</code> mostra o do Node.js;
-com o nvm, ele fica dentro de <code>~/.nvm</code>). Com o nvm, o caminho
-inclui o número da versão: ao atualizar o Node.js, corrija o
-<code>ExecStart</code> e rode
+Não o use junto com o serviço do usuário do README: os dois têm o mesmo
+nome e disputariam a porta 3000. Troque <code>USUARIO</code> pelo dono
+do repositório, e os dois caminhos pelos do seu computador
+(<code>which node</code> mostra o do Node.js; com o nvm, ele fica dentro
+de <code>~/.nvm</code>). Com o nvm, o caminho inclui o número da versão:
+ao atualizar o Node.js, corrija o <code>ExecStart</code> e rode
 <code>sudo systemctl daemon-reload &amp;&amp; sudo systemctl restart telemetria-servidor</code>.
 Pare antes o <code>npm start</code> ou o <code>tmux</code>: dois
 servidores disputam a porta 3000 e a sessão no broker. Abra o arquivo
@@ -2025,7 +2051,7 @@ WantedBy=multi-user.target</code></pre>
 <h2 id="21-backup-do-banco">21. Backup do banco</h2>
 <p>O banco guarda todas as leituras do projeto. O backup diário num
 cartão microSD, e o teste de restauração, são instalados com:</p>
-<div class="sourceCode" id="cb32"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> bash servidor/base/backup/instalar-backup.sh /mnt/backup-telemetria</span></code></pre></div>
+<div class="sourceCode" id="cb32"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> bash ~/telemetria-cria/servidor/base/backup/instalar-backup.sh /mnt/backup-telemetria</span></code></pre></div>
 <p>O passo a passo, inclusive a formatação do cartão, está em <a href="../servidor/base/backup/README.md"><code>servidor/base/backup/README.md</code></a>.
 Um backup só vale depois de restaurado numa cópia: faça o teste a cada
 quinzena.</p>
@@ -2307,8 +2333,8 @@ depois de o relógio estar certo;</li>
 leitura, ou a guarda na fila se não houver conexão.</li>
 </ul>
 <h3 id="252-as-credenciais">25.2 As credenciais</h3>
-<p>No botão <strong>⋯</strong>, à direita das abas do programa, escolha
-<em>Nova aba</em> e chame-a de <code>credenciais.h</code>. Cole nela o
+<p>No botão <strong>⋯</strong>, à direita das guias do programa, escolha
+<em>Nova Guia</em> e chame-a de <code>credenciais.h</code>. Cole nela o
 conteúdo de <code>firmware/credenciais.exemplo.h</code> e preencha:</p>
 <div class="sourceCode" id="cb40"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#define WIFI_SSID    </span><span class="st">&quot;rede-telemetria&quot;</span></span>
 <span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#define WIFI_SENHA   </span><span class="st">&quot;a senha do Wi-Fi&quot;</span></span>
@@ -2353,7 +2379,7 @@ caderno quando acontecer.</p>
 [cria] conectado ao broker; status online em cria/teste/no7/status
 [cria] relógio acertado: 2026-10-19 04:12:07 UTC
 [cria] cria/teste/no7/temperatura {&quot;valor&quot;:27.4,&quot;unidade&quot;:&quot;C&quot;,&quot;seq&quot;:1,&quot;boot&quot;:1,&quot;t&quot;:1792383127113}</code></pre>
-<p>A hora pode levar alguns segundos para chegar; antes dela, nada é
+<p>A hora pode levar até meio minuto para chegar; antes dela, nada é
 medido. No painel, o cartão do nó aparece on-line com a temperatura,
 exatamente como o do caminho A. A diferença é que agora não há gateway:
 a placa, o broker e o servidor conversam sozinhos.</p>
@@ -2729,8 +2755,10 @@ tampões e a solução-padrão: <a href="../calibracao/README.md"><code>calibrac
 motivo e o que se perde: pasta <code>decisoes/</code>.</li>
 </ul>
 <h2 id="anexo-referência-rápida">Anexo: referência rápida</h2>
-<p>Comandos na raiz do repositório. No Linux, troque <code>py</code> por
-<code>python3</code> e <code>COM5</code> pela porta da placa, como
+<p>Os comandos do servidor trazem o caminho completo e funcionam em
+qualquer pasta; os de <code>py</code> partem da raiz do repositório
+(<code>cd ~/telemetria-cria</code>). No Linux, troque <code>py</code>
+por <code>python3</code> e <code>COM5</code> pela porta da placa, como
 <code>/dev/ttyUSB0</code>.</p>
 <table>
 <thead>
@@ -2742,7 +2770,7 @@ motivo e o que se perde: pasta <code>decisoes/</code>.</li>
 <tbody>
 <tr class="odd">
 <td>Instalar o servidor base</td>
-<td><code>sudo bash servidor/base/instalar.sh</code></td>
+<td><code>sudo bash ~/telemetria-cria/servidor/base/instalar.sh</code></td>
 </tr>
 <tr class="even">
 <td>Conferir o servidor base</td>
@@ -2750,11 +2778,11 @@ motivo e o que se perde: pasta <code>decisoes/</code>.</li>
 </tr>
 <tr class="odd">
 <td>Instalar as bibliotecas do servidor</td>
-<td><code>cd servidor &amp;&amp; npm install</code></td>
+<td><code>cd ~/telemetria-cria/servidor &amp;&amp; npm install</code></td>
 </tr>
 <tr class="even">
 <td>Subir o servidor e o painel</td>
-<td><code>cd servidor &amp;&amp; npm start</code></td>
+<td><code>cd ~/telemetria-cria/servidor &amp;&amp; npm start</code></td>
 </tr>
 <tr class="odd">
 <td>Conferir o servidor</td>
@@ -2762,7 +2790,7 @@ motivo e o que se perde: pasta <code>decisoes/</code>.</li>
 </tr>
 <tr class="even">
 <td>Nó simulado</td>
-<td><code>cd servidor &amp;&amp; npm run simulador</code></td>
+<td><code>cd ~/telemetria-cria/servidor &amp;&amp; npm run simulador</code></td>
 </tr>
 <tr class="odd">
 <td>Ver as mensagens no broker</td>
@@ -2792,7 +2820,7 @@ usa outra porta que não a do <code>.env</code>)</td>
 </tr>
 <tr class="odd">
 <td>Backup do banco</td>
-<td><code>sudo bash servidor/base/backup/instalar-backup.sh /mnt/backup-telemetria</code></td>
+<td><code>sudo bash ~/telemetria-cria/servidor/base/backup/instalar-backup.sh /mnt/backup-telemetria</code></td>
 </tr>
 <tr class="even">
 <td>Testar a restauração</td>
@@ -2800,7 +2828,7 @@ usa outra porta que não a do <code>.env</code>)</td>
 </tr>
 <tr class="odd">
 <td>Testes automáticos</td>
-<td><code>cd servidor &amp;&amp; npm test</code>;
+<td><code>cd ~/telemetria-cria/servidor &amp;&amp; npm test</code>;
 <code>py -m unittest discover -s gateway</code>;
 <code>py -m unittest discover -s calibracao</code></td>
 </tr>

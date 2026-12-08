@@ -247,3 +247,11 @@ p.baixar-pdf {
     overflow-x: auto;
   }
 }
+
+/* O pandoc 3.1 recua 5em cada linha dos blocos de código com realce, na impressão: desfaz. */
+@media print {
+  pre > code.sourceCode > span {
+    text-indent: 0;
+    padding-left: 0;
+  }
+}

@@ -11,9 +11,10 @@ O servidor base (Mosquitto, chrony e InfluxDB) precisa estar instalado antes: ve
 
 ## Como rodar
 
-Precisa do Node.js 22 ou mais novo e do `.env` na raiz do repositório, que o instalador do servidor base cria. Na pasta `servidor/`:
+Precisa do Node.js 22 ou mais novo e do `.env` na raiz do repositório, que o instalador do servidor base cria. Com o repositório em `~/telemetria-cria`:
 
 ```bash
+cd ~/telemetria-cria/servidor
 npm install
 npm start
 ```
@@ -21,6 +22,8 @@ npm start
 O painel abre em `http://IP_DO_SERVIDOR:3000`, em qualquer computador ou celular da rede.
 
 Para ver leituras sem placa nenhuma, rode o nó simulado em outro terminal (`npm run simulador`; opções em `base/README.md`).
+
+Para o servidor ligar sozinho com o computador, veja a parte 5 do README da raiz: o serviço do usuário fica em `ferramentas/systemd/`.
 
 Os testes automáticos das regras do catálogo e do CSV rodam com:
 

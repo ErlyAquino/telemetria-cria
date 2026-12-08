@@ -1,8 +1,12 @@
 # Servidor da telemetria como serviço do usuário: sobe com o computador, volta sozinho se cair e
-# não depende de um terminal aberto. É a forma sem sudo; o instalador (servidor/base/instalar.sh)
-# cria o serviço de sistema com o mesmo nome.
-# Instalar, ajustando os dois caminhos abaixo (o do repositório e o do Node, que `which node` mostra):
-#   cp servidor/ferramentas/systemd/telemetria-servidor.service ~/.config/systemd/user/
+# não depende de um terminal aberto. É a forma sem sudo. O instalador (servidor/base/instalar.sh)
+# não cria serviço para o servidor da telemetria: a instalação é esta, explicada passo a passo
+# na parte 5 do README da raiz.
+# Instalar, com o repositório em ~/telemetria-cria:
+#   mkdir -p ~/.config/systemd/user
+#   cp ~/telemetria-cria/servidor/ferramentas/systemd/telemetria-servidor.service ~/.config/systemd/user/
+#   depois, na cópia, acerte os dois caminhos abaixo (o do repositório e o do Node, que `which node`
+#   mostra); o comando do passo 5.3 do README faz isso sozinho
 #   systemctl --user daemon-reload && systemctl --user enable --now telemetria-servidor.service
 # Para o serviço continuar com o usuário deslogado:  loginctl enable-linger $USER
 # Ver o que aconteceu:  journalctl --user -u telemetria-servidor.service
@@ -12,8 +16,8 @@ Description=Servidor da telemetria do Espaço CRIA (MQTT, InfluxDB e painel)
 After=network-online.target
 
 [Service]
-WorkingDirectory=/dados/Projetos/telemetria-cria/servidor
-ExecStart=/home/erly/.nvm/versions/node/v22.23.2/bin/node src/servidor.js
+WorkingDirectory=/home/SEU_USUARIO/telemetria-cria/servidor
+ExecStart=/home/SEU_USUARIO/.nvm/versions/node/v22.X.Y/bin/node src/servidor.js
 Restart=always
 RestartSec=5
 
