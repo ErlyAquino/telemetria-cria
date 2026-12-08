@@ -41,10 +41,10 @@ mountpoint /mnt/backup-telemetria
 
 ## 2. Instalar o backup diário
 
-Na pasta do repositório:
+Com o repositório em `~/telemetria-cria`:
 
 ```bash
-sudo bash servidor/base/backup/instalar-backup.sh /mnt/backup-telemetria
+sudo bash ~/telemetria-cria/servidor/base/backup/instalar-backup.sh /mnt/backup-telemetria
 sudo systemctl start telemetria-backup.service
 journalctl -u telemetria-backup.service -n 20
 ```

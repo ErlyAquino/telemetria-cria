@@ -1,22 +1,25 @@
 COMANDOS DO VÍDEO "DO SERVIDOR AO PRIMEIRO SENSOR", NA ORDEM
-Copie uma linha de cada vez. No terminal, cole com Ctrl + Shift + V.
+Copie uma linha de cada vez e espere cada comando terminar antes do seguinte.
+No terminal, cole com Ctrl + Shift + V.
 As linhas que começam com == são só títulos: não cole.
 
 
 ==================================================================
-== CENA 2 · Baixar o projeto
+== CENA 2 · Baixar o projeto (o download leva de 5 a 10 minutos; a última linha
+== confere se ele terminou: a resposta certa termina em instalar.sh)
 
 sudo apt update
 sudo apt install -y git
 sudo usermod -aG dialout $USER
-git clone https://github.com/ErlyAquino/telemetria-cria.git
-cd telemetria-cria
+cd ~
+git clone --depth 1 https://github.com/ErlyAquino/telemetria-cria.git
+ls ~/telemetria-cria/servidor/base/instalar.sh
 
 
 ==================================================================
 == CENA 3 · Rodar o instalador (pede cinco senhas, duas vezes cada)
 
-sudo bash servidor/base/instalar.sh
+sudo bash ~/telemetria-cria/servidor/base/instalar.sh
 
 
 ==================================================================
@@ -25,8 +28,7 @@ sudo bash servidor/base/instalar.sh
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
 source ~/.bashrc
 nvm install 22
-cd servidor
-npm install
+cd ~/telemetria-cria/servidor && npm install
 
 
 ==================================================================
@@ -40,15 +42,13 @@ sudo ufw status
 == CENA 6 · Ligar o painel (esta janela fica ocupada)
 
 systemctl is-active mosquitto influxdb chrony
-cd ~/telemetria-cria/servidor
-npm start
+cd ~/telemetria-cria/servidor && npm start
 
 
 ==================================================================
 == CENA 7 · Nó de mentira (segunda aba: Ctrl + Shift + T). Ctrl + C desliga
 
-cd ~/telemetria-cria/servidor
-npm run simulador -- --intervalo 2
+cd ~/telemetria-cria/servidor && npm run simulador -- --intervalo 2
 
 == No navegador, o endereço da cena 5 seguido de :3000, por exemplo:
 
@@ -56,11 +56,12 @@ http://192.168.0.10:3000
 
 
 ==================================================================
-== CENA 8 · Software Arduino (na segunda aba, depois de baixar o AppImage)
+== CENA 8 · Software Arduino (na segunda aba, depois de baixar o AppImage;
+== a primeira linha confere o download: um arquivo só, de cerca de 200 MB)
 
-cd ~/telemetria-cria/firmware
+ls -lh ~/Downloads/arduino-ide_*_Linux_64bit.AppImage
 mkdir -p ~/Arduino/libraries
-cp -r biblioteca-cria ~/Arduino/libraries/CriaTelemetria
+cp -rT ~/telemetria-cria/firmware/biblioteca-cria ~/Arduino/libraries/CriaTelemetria
 chmod +x ~/Downloads/arduino-ide_*_Linux_64bit.AppImage
 ~/Downloads/arduino-ide_*_Linux_64bit.AppImage
 
@@ -70,7 +71,8 @@ https://espressif.github.io/arduino-esp32/package_esp32_index.json
 
 
 ==================================================================
-== CENA 10 · Conteúdo da guia credenciais.h (troque os quatro valores)
+== CENA 10 · Conteúdo da guia credenciais.h (copie as seis linhas de uma vez
+== e troque os quatro valores)
 
 #define WIFI_SSID    "nome-do-wifi"
 #define WIFI_SENHA   "senha-do-wifi"
@@ -78,3 +80,17 @@ https://espressif.github.io/arduino-esp32/package_esp32_index.json
 #define MQTT_PORTA   1883
 #define MQTT_USUARIO "teste"
 #define MQTT_SENHA   "senha-do-projeto"
+
+
+==================================================================
+== DEPOIS DO VÍDEO · Fazer o painel ligar sozinho (parte 5 do README).
+== Antes, pare o painel com Ctrl + C no terminal do npm start.
+== Os dois comandos compridos são uma linha só cada um.
+
+mkdir -p ~/.config/systemd/user && cp ~/telemetria-cria/servidor/ferramentas/systemd/telemetria-servidor.service ~/.config/systemd/user/
+NODE=$(which node) && sed -i "s|^WorkingDirectory=.*|WorkingDirectory=$HOME/telemetria-cria/servidor|; s|^ExecStart=.*|ExecStart=$NODE src/servidor.js|" ~/.config/systemd/user/telemetria-servidor.service
+grep -E "WorkingDirectory|ExecStart" ~/.config/systemd/user/telemetria-servidor.service
+systemctl --user daemon-reload
+systemctl --user enable --now telemetria-servidor.service
+loginctl enable-linger $USER
+systemctl --user status telemetria-servidor --no-pager

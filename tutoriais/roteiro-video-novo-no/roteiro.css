@@ -1,0 +1,16 @@
+/* Ajustes só deste documento, para a impressão em PDF. */
+
+/* Código no meio da frase não parte de linha. */
+:not(pre) > code { white-space: nowrap; }
+
+@media print {
+  nav#TOC { font-size: 0.82em; line-height: 1.3; }
+  /* A frase que anuncia um comando, uma tabela ou uma lista fica na mesma página. */
+  p:has(+ pre), p:has(+ table), p:has(+ ul), p:has(+ ol), p:has(+ figure) { break-after: avoid; }
+  /* A fala (caixa amarela) fica junto da cena. */
+  blockquote { break-before: avoid; }
+  code { padding: 0 2px; }
+  /* Letra um pouco menor nas caixas, para os comandos compridos caberem numa linha. */
+  pre code { font-size: 0.8em; }
+  figure img { max-width: 78%; }
+}

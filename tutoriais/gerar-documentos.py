@@ -55,6 +55,10 @@ def achar_navegador():
 
 
 def gerar_html(markdown, html):
+    # Ajustes só de um documento ficam em NOME.css, ao lado do NOME.md: o GitHub mostraria um
+    # bloco <style> escrito dentro do Markdown como texto.
+    proprio = markdown.with_suffix('.css')
+    extra = ['--css', str(proprio)] if proprio.exists() else []
     comando = [
         'pandoc', str(markdown),
         '--from', 'gfm+smart',
@@ -63,6 +67,7 @@ def gerar_html(markdown, html):
         '--embed-resources',
         '--toc', '--toc-depth=3',
         '--css', str(ESTILO),
+        *extra,
         '--metadata', 'lang=pt-BR',
         '--resource-path', str(markdown.parent),
         '--output', str(html),

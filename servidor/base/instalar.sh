@@ -4,9 +4,10 @@
 #   - chrony, que fornece a hora aos nós sem depender da internet;
 #   - InfluxDB 2 (banco de séries temporais), com o bucket "telemetria".
 #
-# Uso, na raiz do repositório, num Ubuntu ou Debian ligado à internet:
-#   sudo bash servidor/base/instalar.sh
-# Num Debian sem sudo, entre como root com "su -" e rode sem o sudo.
+# Uso, de qualquer pasta, num Ubuntu ou Debian ligado à internet (o caminho é o do
+# repositório clonado na pasta pessoal):
+#   sudo bash ~/telemetria-cria/servidor/base/instalar.sh
+# Num Debian sem sudo, entre como root com "su -" e rode sem o sudo, com o caminho completo.
 #
 # Pode ser rodado de novo: o que já estiver feito é mantido.
 # Passo a passo e testes: servidor/base/README.md.
@@ -35,7 +36,7 @@ aviso() { printf '    %s\n' "$1"; }
 apt_sem_teclado() { apt-get "$@" < /dev/null; }
 
 if [[ $EUID -ne 0 ]]; then
-  echo "Rode com sudo: sudo bash servidor/base/instalar.sh" >&2
+  echo "Rode com sudo: sudo bash \"$RAIZ/servidor/base/instalar.sh\"" >&2
   exit 1
 fi
 if ! command -v apt-get >/dev/null; then

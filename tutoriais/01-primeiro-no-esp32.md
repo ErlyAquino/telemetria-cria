@@ -16,19 +16,19 @@ Ao final, o seu nó aparece no painel, on-line, com as leituras chegando a cada 
 
 ## 1. Preparar a Arduino IDE (cerca de 10 min)
 
-1. **Núcleo do ESP32.** Em *Arquivo → Preferências*, no campo *URLs adicionais do Gerenciador de Placas*, cole:
+1. **Núcleo do ESP32.** Em *Arquivo → Preferências*, no campo *URLs do Gerenciador de Placas Adicionais*, cole:
 
    ```
    https://espressif.github.io/arduino-esp32/package_esp32_index.json
    ```
 
-   Depois, em *Ferramentas → Placa → Gerenciador de Placas*, procure **esp32** e instale o da **Espressif Systems**, versão 3 ou mais nova.
+   Depois, em *Ferramentas → Placa → Gerenciador de Placas*, procure **esp32**, da **Espressif Systems**, escolha no seletor a versão **3.3.12** e instale. A IDE oferece a versão 4, que ainda não foi testada com a biblioteca da rede.
 2. **Placa.** Em *Ferramentas → Placa → esp32*, escolha **DOIT ESP32 DEVKIT V1**.
 3. **Porta.** Ligue a placa no USB e escolha a porta em *Ferramentas → Porta*. Se nenhuma porta nova aparecer, instale o driver do chip USB da placa, que vem escrito perto do conector: **CP210x** (Silicon Labs) ou **CH340** (WCH).
-4. **Bibliotecas.** Em *Ferramentas → Gerenciar Bibliotecas*, instale:
+4. **Bibliotecas.** Em *Ferramentas → Gerenciar bibliotecas*, instale:
    - **PubSubClient**, de Nick O'Leary;
    - **DHT sensor library**, da Adafruit. Quando ela pedir as dependências, clique em *Instalar todas*: a Adafruit Unified Sensor vem junto.
-5. **A biblioteca da rede.** Veja em *Arquivo → Preferências* o campo *Local do sketchbook*. Copie a pasta `firmware/biblioteca-cria` do repositório para a subpasta `libraries` desse local e reinicie a IDE. No Windows com OneDrive, esse local pode não ser `Documentos\Arduino`: use o que a IDE mostrar.
+5. **A biblioteca da rede.** Veja em *Arquivo → Preferências* o campo *Localização do Caderno de Esboços*. Copie a pasta `firmware/biblioteca-cria` do repositório para a subpasta `libraries` desse local, com o nome `CriaTelemetria`, e reinicie a IDE. No Linux, com o repositório baixado como no passo 1.3 do README, o comando `mkdir -p ~/Arduino/libraries && cp -rT ~/telemetria-cria/firmware/biblioteca-cria ~/Arduino/libraries/CriaTelemetria` faz essa cópia. No Windows com OneDrive, esse local pode não ser `Documentos\Arduino`: use o que a IDE mostrar.
 
 ## 2. Abrir o exemplo e salvar uma cópia (2 min)
 
@@ -37,7 +37,7 @@ Ao final, o seu nó aparece no painel, on-line, com as leituras chegando a cada 
 
 ## 3. Credenciais (3 min)
 
-1. Na seta ao lado das abas, à direita, escolha *Nova aba* e chame-a de `credenciais.h`.
+1. No botão **⋯**, à direita das guias, escolha *Nova Guia* e chame-a de `credenciais.h`.
 2. Cole nela o conteúdo de `firmware/credenciais.exemplo.h` e preencha:
    - `WIFI_SSID` e `WIFI_SENHA`: a rede da telemetria;
    - `MQTT_HOST`: o IP do servidor, entre aspas, por exemplo `"192.168.0.10"`;
@@ -78,7 +78,7 @@ Clique em *Carregar* (a seta). Se a IDE ficar parada em `Connecting...`, segure 
 Abra *Ferramentas → Monitor Serial* em **115200** baud. Depois de reiniciar a placa (botão **EN**), aparece algo assim:
 
 ```
-[cria] nó cria/teste/no7, biblioteca CriaTelemetria 0.1.0
+[cria] nó cria/teste/no7, biblioteca CriaTelemetria 0.2.0
 [cria] boot 1
 [cria] aguardando o Wi-Fi "rede-telemetria"...
 [cria] Wi-Fi conectado, IP 192.168.0.23
