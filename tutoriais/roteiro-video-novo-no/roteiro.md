@@ -29,7 +29,7 @@ date: "Versão de 08/12/2026, revisada"
 }
 </style>
 
-**Duração:** 8 minutos, com edição. A fala tem 827 palavras, cerca de 6 minutos. O vídeo só cabe em 8 minutos se os comandos forem colados do arquivo `comandos.txt`, as esperas forem pausadas e a montagem for acelerada na edição. Digitando tudo ao vivo, passa de 10 minutos.
+**Duração:** 8 minutos, com edição. A fala tem 818 palavras, cerca de 6 minutos. O vídeo só cabe em 8 minutos se os comandos forem colados do arquivo `comandos.txt`, as esperas forem pausadas e a montagem for acelerada na edição. Digitando tudo ao vivo, passa de 10 minutos.
 
 **Para quem é:** alunos e professores que nunca instalaram um servidor nem programaram uma placa.
 
@@ -112,7 +112,7 @@ O roteiro usa **um computador só** para o servidor, o software Arduino e a grav
 As três "visões" são o que o OBS chama de **cenas**. Aqui elas têm outro nome para não confundir com as cenas do roteiro.
 
 - **São dois arquivos de gravação.** A parte 1 termina reiniciando o computador. Pare a gravação antes de reiniciar e comece um arquivo novo na parte 2.
-- **Pause nas esperas.** Levam minutos: o `git clone` (mais de 200 MB, por causa das fotos da horta), o instalador, o `nvm install 22`, o `npm install`, o download do software Arduino, a instalação da placa ESP32 e o primeiro envio para a placa. Se o botão de pausa não aparecer, mude a qualidade da gravação nas **Configurações** do OBS, na parte de saída.
+- **Pause nas esperas.** Levam minutos: o `git clone` (mais de 300 MB, por causa das fotos da horta), o instalador, o `nvm install 22`, o `npm install`, o download do software Arduino, a instalação da placa ESP32 e o primeiro envio para a placa. Se o botão de pausa não aparecer, mude a qualidade da gravação nas **Configurações** do OBS, na parte de saída.
 - **Cole os comandos.** O arquivo `comandos.txt`, nesta pasta, tem todos os comandos na ordem. Deixe-o aberto fora da área gravada e cole com `Ctrl` + `Shift` + `V`.
 - **Senhas fora da tela.** O instalador não mostra as senhas digitadas; por isso, pode ser gravado. A guia `credenciais.h` mostra: grave a cena 10 com valores de exemplo e, com a gravação pausada antes da cena 11, troque pelos de verdade e volte para a primeira guia. Nunca abra o arquivo `.env` durante a gravação.
 - **Grave a abertura por último.** A cena 1 mostra o painel funcionando, que só existe no fim.
@@ -145,12 +145,12 @@ cd telemetria-cria
 | `sudo apt update` | Atualiza a lista de programas que o Linux sabe instalar. Pede a senha do computador |
 | `sudo apt install -y git` | Instala o Git, o programa que baixa o projeto |
 | `sudo usermod -aG dialout $USER` | Deixa o seu usuário conversar com a placa pelo cabo USB. Digite exatamente assim, com `$USER`. Só vale depois de reiniciar o computador, o que será feito na cena 4 |
-| `git clone ...` | Baixa o projeto para a pasta `telemetria-cria`. São mais de 200 MB: pause a gravação |
+| `git clone ...` | Baixa o projeto para a pasta `telemetria-cria`. São mais de 300 MB: pause a gravação |
 | `cd telemetria-cria` | Entra nessa pasta. Os próximos comandos partem dela |
 
-**Aparece:** na primeira vez, o `sudo` pede a senha. Nada aparece enquanto ela é digitada: digite e aperte `Enter`.
+**Aparece:** na primeira vez, o `sudo` pede a senha. No Linux Mint aparecem asteriscos enquanto ela é digitada: digite e aperte `Enter`.
 
-> **Fala:** Abrimos o terminal com Control, Alt, T. Os comandos que começam com sudo pedem a senha do computador, porque instalar programas é tarefa de administrador. A senha não aparece enquanto digitamos: é assim mesmo. Os dois primeiros comandos instalam o Git, o programa que baixa o projeto. O terceiro libera o cabo USB para o nosso usuário, e só vai valer depois de reiniciar. O quarto baixa o projeto para a pasta telemetria-cria, e o quinto entra nela.
+> **Fala:** Abrimos o terminal com Control, Alt, T. Os comandos que começam com sudo pedem a senha do computador, porque instalar programas é tarefa de administrador. Os dois primeiros comandos instalam o Git, o programa que baixa o projeto. O terceiro libera o cabo USB para o nosso usuário, e só vai valer depois de reiniciar. O quarto baixa o projeto para a pasta telemetria-cria, e o quinto entra nela.
 
 ### Cena 3 · Rodar o instalador (1:00 a 1:50)
 
@@ -165,7 +165,7 @@ O instalador anuncia cinco etapas:
 | Etapa | O que ele faz | O que ele pergunta |
 | --- | --- | --- |
 | `1/5 Pacotes do sistema` | Instala os programas de base | Nada |
-| `2/5 Mosquitto (broker MQTT)` | Configura o programa que recebe as mensagens dos nós e cria as senhas | As senhas de `servidor`, `ar`, `horta` e `teste`, nessa ordem, duas vezes cada uma |
+| `2/5 Mosquitto (broker MQTT)` | Configura o programa que recebe as mensagens dos nós e cria as senhas | As senhas de `servidor`, `ar`, `horta` e `teste`, nessa ordem, duas vezes cada uma. Nada aparece enquanto são digitadas |
 | `3/5 Hora local (chrony)` | Configura o relógio que dá a hora certa aos nós | Nada |
 | `4/5 InfluxDB (banco de séries temporais)` | Instala o banco de dados que guarda as medidas | O usuário administrador (aperte `Enter` para aceitar `admin`) e a senha dele, duas vezes |
 | `5/5 Firewall e autoteste` | Confere se tudo funciona | Nada |
@@ -516,7 +516,7 @@ arduino-cli monitor -p /dev/ttyUSB0 -c baudrate=115200
 | O que acontece | O que conferir |
 | --- | --- |
 | O autoteste do instalador mostra `FALHA` | Rode o instalador de novo: ele mantém o que já foi feito e refaz o teste. Se continuar, veja o motivo com `sudo journalctl -u mosquitto -n 50` |
-| `nvm: comando não encontrado` | Faltou o `source ~/.bashrc`. Feche o terminal e abra outro |
+| `Comando 'nvm' não encontrado` | Faltou o `source ~/.bashrc`. Feche o terminal e abra outro |
 | O `npm start` diz `Falta MQTT_SENHA no .env` | O instalador não terminou: rode-o de novo. Se a mensagem continuar, veja o que fazer em `servidor/base/README.md` |
 | O `npm start` termina com `EADDRINUSE` | Já existe um painel ligado, em outra janela ou como serviço |
 | O painel abre no servidor, mas não no celular | O celular está em outro Wi-Fi, ou o firewall está ativo e a porta 3000 não foi liberada |
