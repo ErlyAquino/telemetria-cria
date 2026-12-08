@@ -345,7 +345,7 @@ figure img { max-width: 78%; }
 }
 </style>
 
-<p><strong>Duração:</strong> 8 minutos, com edição. A fala tem 827
+<p><strong>Duração:</strong> 8 minutos, com edição. A fala tem 818
 palavras, cerca de 6 minutos. O vídeo só cabe em 8 minutos se os
 comandos forem colados do arquivo <code>comandos.txt</code>, as esperas
 forem pausadas e a montagem for acelerada na edição. Digitando tudo ao
@@ -587,7 +587,7 @@ Aqui elas têm outro nome para não confundir com as cenas do roteiro.</p>
 reiniciando o computador. Pare a gravação antes de reiniciar e comece um
 arquivo novo na parte 2.</li>
 <li><strong>Pause nas esperas.</strong> Levam minutos: o
-<code>git clone</code> (mais de 200 MB, por causa das fotos da horta), o
+<code>git clone</code> (mais de 300 MB, por causa das fotos da horta), o
 instalador, o <code>nvm install 22</code>, o <code>npm install</code>, o
 download do software Arduino, a instalação da placa ESP32 e o primeiro
 envio para a placa. Se o botão de pausa não aparecer, mude a qualidade
@@ -657,7 +657,7 @@ computador, o que será feito na cena 4</td>
 <tr class="even">
 <td><code>git clone ...</code></td>
 <td>Baixa o projeto para a pasta <code>telemetria-cria</code>. São mais
-de 200 MB: pause a gravação</td>
+de 300 MB: pause a gravação</td>
 </tr>
 <tr class="odd">
 <td><code>cd telemetria-cria</code></td>
@@ -666,16 +666,15 @@ de 200 MB: pause a gravação</td>
 </tbody>
 </table>
 <p><strong>Aparece:</strong> na primeira vez, o <code>sudo</code> pede a
-senha. Nada aparece enquanto ela é digitada: digite e aperte
-<code>Enter</code>.</p>
+senha. No Linux Mint aparecem asteriscos enquanto ela é digitada: digite
+e aperte <code>Enter</code>.</p>
 <blockquote>
 <p><strong>Fala:</strong> Abrimos o terminal com Control, Alt, T. Os
 comandos que começam com sudo pedem a senha do computador, porque
-instalar programas é tarefa de administrador. A senha não aparece
-enquanto digitamos: é assim mesmo. Os dois primeiros comandos instalam o
-Git, o programa que baixa o projeto. O terceiro libera o cabo USB para o
-nosso usuário, e só vai valer depois de reiniciar. O quarto baixa o
-projeto para a pasta telemetria-cria, e o quinto entra nela.</p>
+instalar programas é tarefa de administrador. Os dois primeiros comandos
+instalam o Git, o programa que baixa o projeto. O terceiro libera o cabo
+USB para o nosso usuário, e só vai valer depois de reiniciar. O quarto
+baixa o projeto para a pasta telemetria-cria, e o quinto entra nela.</p>
 </blockquote>
 <h3 id="cena-3--rodar-o-instalador-100-a-150">Cena 3 · Rodar o
 instalador (1:00 a 1:50)</h3>
@@ -703,7 +702,7 @@ instalador (1:00 a 1:50)</h3>
 senhas</td>
 <td>As senhas de <code>servidor</code>, <code>ar</code>,
 <code>horta</code> e <code>teste</code>, nessa ordem, duas vezes cada
-uma</td>
+uma. Nada aparece enquanto são digitadas</td>
 </tr>
 <tr class="odd">
 <td><code>3/5 Hora local (chrony)</code></td>
@@ -1257,7 +1256,7 @@ teste. Se continuar, veja o motivo com
 <code>sudo journalctl -u mosquitto -n 50</code></td>
 </tr>
 <tr class="even">
-<td><code>nvm: comando não encontrado</code></td>
+<td><code>Comando &#39;nvm&#39; não encontrado</code></td>
 <td>Faltou o <code>source ~/.bashrc</code>. Feche o terminal e abra
 outro</td>
 </tr>
