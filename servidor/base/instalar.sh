@@ -9,6 +9,11 @@
 #   sudo bash ~/telemetria-cria/servidor/base/instalar.sh
 # Num Debian sem sudo, entre como root com "su -" e rode sem o sudo, com o caminho completo.
 #
+# O banco fica no disco em que o projeto está. Se o projeto estiver num disco
+# diferente do disco do sistema, o banco vai para a pasta "telemetria-cria-dados",
+# ao lado da pasta do projeto (veja servidor/base/pasta-de-dados.sh). Para
+# escolher outra pasta, acrescente ao comando: --dados PASTA
+#
 # Pode ser rodado de novo: o que já estiver feito é mantido.
 # Passo a passo e testes: servidor/base/README.md.
 
@@ -30,6 +35,24 @@ export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
 
 passo() { printf '\n==> %s\n' "$1"; }
 aviso() { printf '    %s\n' "$1"; }
+
+# Funções que decidem onde o banco fica e o movem para o disco do projeto.
+source "$RAIZ/servidor/base/pasta-de-dados.sh"
+
+PASTA_PEDIDA=""
+while (($# > 0)); do
+  case "$1" in
+    --dados)
+      [[ -n "${2:-}" ]] || { echo "Falta a pasta depois de --dados." >&2; exit 1; }
+      PASTA_PEDIDA="$2"
+      shift 2
+      ;;
+    *)
+      echo "Opção desconhecida: $1. Uso: sudo bash \"$RAIZ/servidor/base/instalar.sh\" [--dados PASTA]" >&2
+      exit 1
+      ;;
+  esac
+done
 
 # O apt-get roda sem ler o teclado, para não consumir o que for digitado
 # para as senhas.
@@ -190,6 +213,12 @@ done
 curl -sf http://localhost:8086/health >/dev/null \
   || { echo "O InfluxDB não respondeu em 30 s." >&2; journalctl -u influxdb -n 20 --no-pager; exit 1; }
 
+# O banco fica no disco do projeto: sem isso, um projeto instalado num disco de
+# dados encheria o disco do sistema. Se a mudança falhar, o banco continua onde
+# estava e a instalação segue.
+colocar_banco_no_disco_do_projeto "$RAIZ" "$PASTA_PEDIDA" \
+  || aviso "Atenção: o banco ficou em $(pasta_atual_do_banco), fora do disco do projeto. Resolva o aviso acima e rode o instalador de novo."
+
 if curl -s http://localhost:8086/api/v2/setup | grep -q '"allowed": *true'; then
   # Uma configuração antiga do influx apontaria para um banco que não existe mais.
   if [[ -f /root/.influxdbv2/configs ]]; then
@@ -260,5 +289,9 @@ passo "Pronto"
 aviso "Endereços deste servidor: $(hostname -I)"
 aviso "Reserve um IP fixo para ele no ponto de acesso: é esse IP que vai no MQTT_HOST dos nós."
 aviso "Senhas e token do servidor da telemetria: $ENV"
+aviso "Banco de dados (InfluxDB): $(pasta_atual_do_banco), com $(livre_mb_em "$(pasta_atual_do_banco)") MB livres no disco."
+if (($(livre_mb_em "$(pasta_atual_do_banco)") < 2048)); then
+  aviso "Atenção: há menos de 2 GB livres nesse disco. Com o disco cheio, o banco para de gravar."
+fi
 aviso "Guarde uma cópia de /root/.influxdbv2/configs: é o único lugar com o token de administrador do InfluxDB."
 aviso "Para testar com o nó simulado: veja servidor/base/README.md."

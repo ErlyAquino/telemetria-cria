@@ -774,7 +774,15 @@ OK  o usuário &#39;teste&#39; não publica fora do próprio projeto.
 OK  o broker recusa conexões sem senha.
 OK  o InfluxDB responde.</code></pre>
 <p>Depois de três linhas sobre o relógio, vem
-<code>==&gt; Pronto</code>, com os endereços do computador.</p>
+<code>==&gt; Pronto</code>, com os endereços do computador e a pasta do
+banco de dados, com o espaço livre no disco dela.</p>
+<p><strong>Atenção ao disco do banco:</strong> o banco fica no disco em
+que o projeto está e cresce a cada medida. Se esse disco encher, o banco
+para de gravar e as medidas se perdem, mesmo com o painel aberto. Antes
+de gravar a cena, confira o espaço livre com
+<code>df -h ~/telemetria-cria</code> e deixe folga: só o software
+Arduino da cena 8 ocupa cerca de 10 GB da pasta pessoal. O que fazer se
+o disco encher está em “Se algo der errado”.</p>
 <blockquote>
 <p><strong>Fala:</strong> Agora o instalador do projeto. Com um único
 comando, ele instala e configura os três ajudantes do servidor: o
@@ -1327,8 +1335,37 @@ sistema pode estar instalando atualizações</td>
 <td>O celular está em outro Wi-Fi, ou o firewall está ativo e a porta
 3000 não foi liberada</td>
 </tr>
+<tr class="even">
+<td>O painel abre, mas os gráficos param de receber pontos, e
+<code>curl http://localhost:3000/saude</code> mostra
+<code>&quot;ok&quot;:false</code></td>
+<td>O disco do banco pode ter enchido: <code>df -h</code> mostra
+<code>100%</code> na coluna <code>Uso%</code>. Veja as três saídas
+abaixo</td>
+</tr>
 </tbody>
 </table>
+<p><strong>Se o disco do banco encher.</strong> O servidor guarda as
+medidas na memória por até 2 h; o que esperar mais do que isso se
+perde.</p>
+<ol type="1">
+<li><p><strong>Libere espaço.</strong> Este comando mostra o que mais
+ocupa a pasta pessoal; costuma pesar o que os programas baixam
+(<code>~/.arduino15</code>, <code>~/.cache</code>, <code>~/.npm</code>),
+e não o banco:</p>
+<pre><code>du -xsh ~/.[!.]* ~/* 2&gt;/dev/null | sort -rh | head</code></pre></li>
+<li><p><strong>Religue o banco.</strong> Depois de várias falhas
+seguidas, o sistema desiste de reiniciá-lo sozinho:</p>
+<pre><code>sudo systemctl reset-failed influxdb &amp;&amp; sudo systemctl start influxdb</code></pre></li>
+<li><p><strong>Mude o banco para um disco maior</strong>, se o
+computador tiver outro. Troque <code>/caminho/do/disco</code> pela pasta
+onde esse disco aparece; o banco só sai do lugar antigo depois de
+conferido:</p>
+<pre><code>sudo bash ~/telemetria-cria/servidor/base/pasta-de-dados.sh --dados /caminho/do/disco</code></pre></li>
+</ol>
+<p>Para conferir, <code>curl -s http://localhost:3000/saude</code>
+precisa mostrar <code>&quot;gravacaoEmDia&quot;:true</code>. Os detalhes estão em
+<code>servidor/base/README.md</code>.</p>
 <h3 id="no-software-arduino">No software Arduino</h3>
 <table>
 <thead>

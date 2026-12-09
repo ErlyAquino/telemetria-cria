@@ -397,6 +397,8 @@ No Windows, use o **Git Bash** ou o PowerShell. Os comandos do gateway e da cali
 
 ### 13.1 O servidor base: broker, hora e banco
 
+> **Confira antes o disco em que o banco vai ficar.** O banco de dados fica no disco em que o projeto está e cresce a cada leitura. Se esse disco encher, o banco para de gravar e as leituras se perdem, mesmo com o painel aberto. Veja quanto há livre com `df -h ~/telemetria-cria` (coluna `Disp.` ou `Avail`) e deixe folga: o mesmo disco pode receber o que outros programas baixam, e só a Arduino IDE com o núcleo do ESP32 ocupa cerca de 10 GB da pasta pessoal. Em 09/12/2026, o servidor do projeto ficou 4 h 25 min sem gravar por isso: uma partição de 55 GB, dividida entre o sistema, a pasta pessoal e o banco, encheu com arquivos de outros programas. As saídas estão na seção 29.
+
 No servidor, com o computador ligado à internet. O comando funciona em qualquer pasta:
 
 ```bash
@@ -410,7 +412,7 @@ O script faz, em ordem:
 1. instala os pacotes `mosquitto`, `mosquitto-clients`, `chrony`, `curl`, `gnupg` e `python3`;
 2. configura o Mosquitto com senha e ACL, e **pede a senha de cada usuário MQTT**: `servidor`, `ar`, `horta` e `teste`;
 3. configura o chrony para atender os nós da rede local, mesmo sem internet;
-4. acrescenta o repositório oficial da InfluxData (conferindo a impressão digital da chave), instala o InfluxDB 2, **pede o usuário e a senha do administrador do banco** (pelo menos 8 caracteres), cria a organização `cria`, o bucket `telemetria` e um token que só lê e escreve nesse bucket;
+4. acrescenta o repositório oficial da InfluxData (conferindo a impressão digital da chave), instala o InfluxDB 2, põe o banco no disco do projeto, **pede o usuário e a senha do administrador do banco** (pelo menos 8 caracteres), cria a organização `cria`, o bucket `telemetria` e um token que só lê e escreve nesse bucket;
 5. libera as portas 1883, 123 e 8086 no firewall, se o `ufw` estiver ativo, e faz um autoteste.
 
 Anote as senhas num lugar seguro, fora do repositório. Elas aceitam letras sem acento, algarismos e os sinais `. _ @ % + = : , ! ? -`. Outros sinais, como `#`, aspas e barra invertida, são recusados porque mudariam a senha no caminho até os arquivos de configuração.
@@ -423,6 +425,8 @@ No fim, o autoteste precisa mostrar quatro linhas com `OK` (as três primeiras p
 - o InfluxDB responde.
 
 O script também cria o arquivo **`.env`** na raiz do repositório, com a senha do `servidor`, a do `teste` e o token do banco. O script pode ser rodado de novo: o que já estiver feito é mantido.
+
+Entre as últimas linhas, o script mostra a pasta do banco e o espaço livre no disco dela, e avisa se houver menos de 2 GB. Com o projeto no disco do sistema, o banco fica em `/var/lib/influxdb`. Com o projeto em outro disco, o script cria a pasta `telemetria-cria-dados`, ao lado da pasta do projeto, e põe o banco ali: não a apague. Para escolher outra pasta, acrescente `--dados PASTA` ao comando.
 
 Depois de instalar:
 
@@ -1157,6 +1161,8 @@ Para o teste de aceitação de 24 h, com os seis critérios do plano de trabalho
 | `npm start`: `o broker recusou o usuário "servidor"` | Confira `MQTT_USUARIO` e `MQTT_SENHA` no `.env` |
 | `npm start`: erro de sintaxe ou de função inexistente logo na partida | O Node.js é antigo: confira `node --version` (precisa ser 22 ou mais novo) |
 | O painel abre no servidor, mas não nos outros computadores | Confira o IP, se os dois estão na mesma rede e se a porta 3000 está liberada no firewall (seção 13.1) |
+| O painel abre, mas os gráficos param de receber pontos; `/saude` mostra `"ok":false` e `"gravacaoEmDia":false` | O disco do banco pode ter enchido: `df -h` mostra `100%` na coluna `Uso%`. Siga os três passos logo abaixo desta tabela |
+| `journalctl -u influxdb -n 20` mostra `no space left on device` | O disco do banco encheu: os mesmos três passos |
 | Painel: "Nenhum nó publicou ainda" | Nenhuma leitura chegou: rode o nó simulado (seção 19) para separar problema do servidor de problema do nó |
 | A placa não aparece como porta serial | Troque o cabo USB por um de dados; instale o driver CP210x ou CH340 |
 | `Connecting...` sem fim na gravação | Segure o botão **BOOT** da placa até começar |
@@ -1175,6 +1181,28 @@ Para o teste de aceitação de 24 h, com os seis critérios do plano de trabalho
 | Nó Wi-Fi: `a conexão cai logo depois de abrir` | Outro nó usa o mesmo nome: troque o número |
 | Painel: nó "sem notícia" | O nó nunca publicou desde que o servidor ligou; os valores vêm do banco |
 | Painel: nó USB off-line | Passaram 30 s sem leitura: veja o terminal do gateway |
+
+**Se o disco do banco encher.** O servidor guarda as leituras na memória por até 2 h; o que esperar mais do que isso é descartado. Há três saídas, da mais rápida para a mais duradoura:
+
+1. **Libere espaço.** O comando abaixo mostra o que mais ocupa a pasta pessoal. Costuma pesar o que os programas baixam (`~/.arduino15`, `~/.cache`, `~/.npm`), e não o banco.
+
+   ```bash
+   du -xsh ~/.[!.]* ~/* 2>/dev/null | sort -rh | head
+   ```
+
+2. **Religue o banco.** Depois de várias falhas seguidas, o `systemd` desiste de reiniciá-lo sozinho:
+
+   ```bash
+   sudo systemctl reset-failed influxdb && sudo systemctl start influxdb
+   ```
+
+3. **Mude o banco para um disco maior**, se o computador tiver outro. Troque `/caminho/do/disco` pela pasta onde esse disco aparece. O banco vai para `influxdb`, dentro dela, e só é apagado do lugar antigo depois que a cópia é conferida e o InfluxDB a reconhece. O disco precisa ser do Linux (ext4, btrfs, xfs); os do Windows (NTFS, exFAT, FAT) não servem.
+
+   ```bash
+   sudo bash ~/telemetria-cria/servidor/base/pasta-de-dados.sh --dados /caminho/do/disco
+   ```
+
+Depois, `curl -s http://localhost:3000/saude` precisa mostrar `"gravacaoEmDia":true`. Para não chegar a esse ponto, olhe o `df -h` de tempos em tempos e mantenha o backup da seção 21. O caso de 09/12/2026 está contado em [`decisoes/2026-12-09-banco-no-disco-do-projeto.md`](../decisoes/2026-12-09-banco-no-disco-do-projeto.md), e os detalhes de onde cada dado fica, em [`servidor/base/README.md`](../servidor/base/README.md#onde-ficam-os-dados).
 
 ## 30. Próximos passos
 

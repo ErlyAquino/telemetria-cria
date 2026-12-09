@@ -35,7 +35,7 @@ O script faz, em ordem:
 1. Instala os pacotes `mosquitto`, `mosquitto-clients`, `chrony`, `curl`, `gnupg` e `python3`.
 2. Copia `mqtt/mosquitto.exemplo.conf` para `/etc/mosquitto/conf.d/cria.conf` e `mqtt/acl` para `/etc/mosquitto/acl`. Pede a senha de cada usuário MQTT e grava todas em `/etc/mosquitto/senhas`.
 3. Copia `servidor/base/chrony-cria.conf` para `/etc/chrony/conf.d/cria.conf`, para o chrony atender os nós da rede local mesmo sem internet.
-4. Acrescenta o repositório oficial da InfluxData (conferindo a impressão digital da chave), instala o InfluxDB 2 e a ferramenta `influx`, cria a organização `cria` e o bucket `telemetria`, sem prazo de validade, e gera um token que só lê e escreve nesse bucket.
+4. Acrescenta o repositório oficial da InfluxData (conferindo a impressão digital da chave), instala o InfluxDB 2 e a ferramenta `influx`, põe o banco no disco do projeto (veja [Onde ficam os dados](#onde-ficam-os-dados)), cria a organização `cria` e o bucket `telemetria`, sem prazo de validade, e gera um token que só lê e escreve nesse bucket.
 5. Libera as portas 1883, 123 e 8086 no firewall, se o `ufw` estiver ativo, e faz um autoteste.
 
 As senhas do usuário MQTT `servidor` e do usuário `teste`, e o token do InfluxDB, são gravados no `.env` da raiz do repositório. Esse arquivo pertence ao dono do repositório, só ele pode ler (permissão 600), e está no `.gitignore`.
@@ -50,6 +50,57 @@ No fim, o script confere quatro coisas e precisa mostrar quatro linhas com `OK` 
 - o usuário `teste` não consegue publicar no projeto `horta` (a ACL funciona);
 - o broker recusa quem chega sem usuário e senha;
 - o InfluxDB responde.
+
+## Onde ficam os dados
+
+O banco fica no disco em que o projeto foi instalado. O instalador compara a partição da pasta do projeto com a partição do banco:
+
+- **O projeto está no disco do sistema** (o caso de quem clonou em `~/telemetria-cria` num computador com um disco só): o banco fica em `/var/lib/influxdb`, onde o pacote do InfluxDB o põe.
+- **O projeto está em outro disco** (um disco de dados, por exemplo `/dados/Projetos/telemetria-cria`): o banco vai para a pasta `telemetria-cria-dados`, ao lado da pasta do projeto (no exemplo, `/dados/Projetos/telemetria-cria-dados/influxdb`). Se o usuário `influxdb` não consegue entrar ali, a pasta é criada na raiz desse disco.
+
+Para escolher a pasta, acrescente `--dados PASTA` ao comando do instalador; o banco fica em `PASTA/influxdb`. O caminho precisa ser completo e sem espaços, num disco do Linux (ext4, btrfs, xfs): discos do Windows (NTFS, exFAT, FAT) não servem.
+
+Numa instalação que já existe, o banco é movido sem reinstalar nada e sem internet:
+
+```bash
+sudo bash ~/telemetria-cria/servidor/base/pasta-de-dados.sh
+```
+
+O script para o InfluxDB, copia o banco, confere a cópia arquivo por arquivo, aponta o `/etc/influxdb/config.toml` para a pasta nova e religa o InfluxDB. O original só é apagado depois que o InfluxDB abre a cópia e reconhece a configuração que já existia; se algo falhar, o banco continua onde estava. Durante a cópia o servidor da telemetria guarda as leituras na memória (por até 2 h) e as grava quando o banco volta. O InfluxDB também passa a esperar o disco do banco estar montado antes de subir.
+
+Não apague nem renomeie a pasta `telemetria-cria-dados`: o banco é ela.
+
+O que continua fora do disco do projeto:
+
+| O quê | Onde | Tamanho |
+| --- | --- | --- |
+| Mensagens guardadas pelo broker | `/var/lib/mosquitto` | Poucos MB: o limite é de 20.000 mensagens |
+| Registros do sistema | `/var/log` e o journal | Com rodízio do próprio sistema |
+| Configuração e senhas dos serviços | `/etc` e `/root/.influxdbv2` | Arquivos pequenos |
+| Node.js e pacotes do `npm` | `~/.nvm` e `~/.npm` | Cerca de 1 GB |
+| Software Arduino e pacotes de placas | `~/.arduino15` e `~/.cache/arduino` | Cerca de 10 GB com o pacote do ESP32 |
+
+As fotos da câmera ficam em `servidor/imagens/`, dentro do projeto (ou na pasta do `IMAGENS_DIR` do `.env`).
+
+### Se o disco encher
+
+Com o disco do banco cheio, o InfluxDB recusa as gravações e pode parar. O painel continua abrindo, mas a rota `/saude` passa a responder com falha, e o servidor descarta as leituras que esperarem mais de 2 h. Foi o que aconteceu em 09/12/2026: veja [`decisoes/2026-12-09-banco-no-disco-do-projeto.md`](../../decisoes/2026-12-09-banco-no-disco-do-projeto.md).
+
+1. Veja quanto há livre em cada disco e o que ocupa a pasta pessoal:
+
+   ```bash
+   df -h / /home "$(dirname "$(grep -oP 'engine-path = "\K[^"]+' /etc/influxdb/config.toml)")"
+   du -xsh ~/.[!.]* ~/* 2>/dev/null | sort -rh | head
+   ```
+
+2. Libere espaço. O que costuma pesar é o que os programas baixam para a pasta pessoal (`~/.arduino15`, `~/.cache`, `~/.npm`), e não o banco.
+3. Religue o InfluxDB. Depois de várias falhas seguidas, o systemd desiste de reiniciá-lo sozinho:
+
+   ```bash
+   sudo systemctl reset-failed influxdb && sudo systemctl start influxdb
+   ```
+
+4. Confira: `systemctl is-active influxdb` responde `active`, e `curl -s http://localhost:3000/saude` mostra `"gravacaoEmDia":true`.
 
 ## Depois de instalar
 
@@ -104,6 +155,8 @@ O que observar no terminal do `mosquitto_sub`:
 | Ver os nós que pediram hora | `sudo chronyc clients` |
 | Ver o estado do relógio | `chronyc tracking` |
 | Ver os buckets do InfluxDB | `sudo influx bucket list` |
+| Ver em que pasta o banco está | `grep engine-path /etc/influxdb/config.toml` |
+| Ver o espaço livre no disco do banco | `df -h "$(dirname "$(grep -oP 'engine-path = "\K[^"]+' /etc/influxdb/config.toml)")"` |
 | Abrir a interface do InfluxDB | `http://IP_DO_SERVIDOR:8086` no navegador, com o usuário administrador |
 
 Um usuário MQTT novo serve para um projeto novo do catálogo e precisa ter o mesmo nome do projeto (veja `mqtt/catalogo-topicos.md`, seção 5). A ACL não muda.
