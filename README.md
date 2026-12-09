@@ -343,7 +343,7 @@ systemctl --user status telemetria-servidor --no-pager
 | O painel abre, mas os gráficos param de receber pontos e `http://localhost:3000/saude` mostra `"ok":false` | O disco do banco pode ter enchido: `df -h` mostra `100%` na coluna `Uso%`. Veja as saídas logo abaixo desta tabela |
 | O painel abre no servidor, mas não no celular | O celular está em outro Wi-Fi, ou o firewall está ativo e a porta 3000 não foi liberada (passo 2.2) |
 
-**Se o disco do banco encher.** O servidor guarda as medidas na memória por até 2 h; o que esperar mais do que isso se perde. Há três saídas, da mais rápida para a mais duradoura:
+**Se o disco do banco encher.** O servidor guarda as medidas na memória por até 2 h; o que esperar mais do que isso se perde. Faça os passos 1 e 2, nessa ordem; o 3 é para quem tem outro disco:
 
 1. **Libere espaço.** O comando abaixo mostra o que mais ocupa a pasta pessoal. Costuma pesar o que os programas baixam (`~/.arduino15`, `~/.cache`, `~/.npm`), e não o banco.
 
@@ -351,13 +351,14 @@ systemctl --user status telemetria-servidor --no-pager
    du -xsh ~/.[!.]* ~/* 2>/dev/null | sort -rh | head
    ```
 
-2. **Religue o banco.** Depois de várias falhas seguidas, o sistema desiste de reiniciá-lo sozinho:
+2. **Religue o banco e faça um backup em seguida.** Depois de várias falhas seguidas, o sistema desiste de reiniciar o banco sozinho. O backup vem logo depois, antes de qualquer outro reinício: o disco cheio pode estragar um arquivo interno do banco, e sem o backup as medidas gravadas depois de religar somem no reinício seguinte. Foi assim que perdemos 2 h 26 min de medidas em 09/12/2026.
 
    ```bash
    sudo systemctl reset-failed influxdb && sudo systemctl start influxdb
+   sudo influx backup ~/copia-do-banco-$(date +%F)
    ```
 
-3. **Mude o banco para um disco maior**, se o computador tiver outro. Troque `/caminho/do/disco` pela pasta onde esse disco aparece; o banco vai para `influxdb`, dentro dela, e só sai do lugar antigo depois de conferido:
+3. **Mude o banco para um disco maior**, se o computador tiver outro. Troque `/caminho/do/disco` pela pasta onde esse disco aparece; o banco vai para `influxdb`, dentro dela. O script faz um backup antes de parar o banco e só o tira do lugar antigo depois de conferir a cópia:
 
    ```bash
    sudo bash ~/telemetria-cria/servidor/base/pasta-de-dados.sh --dados /caminho/do/disco

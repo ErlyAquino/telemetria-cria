@@ -16,6 +16,8 @@ O computador do servidor tem duas partições: a do sistema (`/`, 55 GB), onde f
 | À tarde | O processo do InfluxDB cai e o systemd desiste de reiniciá-lo |
 | Cerca de 15h27 | 16,3 GB de arquivos de programas saem da pasta pessoal para `/dados`; a partição do sistema volta a ter 17 GB livres |
 | 15h30min27 | O InfluxDB é religado à mão (`sudo systemctl reset-failed influxdb && sudo systemctl start influxdb`). O servidor entrega as leituras das últimas 2 h, que estavam na memória |
+| 15h57min27 | O banco é movido para `/dados` com a primeira versão do `pasta-de-dados.sh`, que parava o InfluxDB sem copiá-lo antes. Ao religar, o InfluxDB joga fora tudo o que tinha gravado desde 15h30 |
+| 16h04min02 | Um backup com o banco ligado (`sudo influx backup`) passa as leituras para os arquivos definitivos e elimina o arquivo estragado |
 
 **O que encheu o disco.** Não foi o banco. Foram arquivos que os programas de trabalho guardam na pasta pessoal, que divide a partição com o sistema:
 
@@ -32,10 +34,16 @@ O banco foi quem parou porque estava na mesma partição. O tamanho dele não fo
 
 **O que se perdeu.**
 
-- O banco não tem leituras entre 11h05 e 13h31 (2 h 26 min): o servidor descartou 9.911 linhas. As leituras de 13h31 a 15h30 foram salvas pela espera de 2 h do servidor.
+- O banco não tem leituras entre 11h05min40 e 15h57min28 (4 h 52 min). Foram duas perdas:
+  - de 11h05 a 13h31, o servidor descartou 9.911 linhas depois de 2 h tentando gravar;
+  - de 13h31 a 15h57, cerca de 9,8 mil leituras chegaram a ser gravadas, pela espera de 2 h do servidor, e sumiram no reinício das 15h57 (veja abaixo).
 - A rota `/saude` respondeu com falha 528 vezes seguidas no verificador de disponibilidade (`validacao/dados/disponibilidade-2026-12-09.jsonl`), ou 4 h 24 min.
 - Foram 2.176.801 tentativas de gravação com falha em 4 h 25 min, cada uma com uma linha de aviso.
 - O painel e o broker continuaram no ar; os nós não reiniciaram.
+
+**A segunda perda.** O InfluxDB grava primeiro num arquivo de espera (WAL) e só de tempos em tempos passa os dados para os arquivos definitivos; com 66 leituras por minuto, isso leva dias. O disco cheio deixou um registro pela metade no fim do WAL. No reinício das 15h30, o InfluxDB avisou (`File corrupt ... unexpected EOF`, na posição 1.613.797 do arquivo) e continuou escrevendo no mesmo arquivo. No reinício das 15h57, a leitura do WAL parou na mesma posição (`File corrupt ... snappy: corrupt input`) e tudo o que vinha depois, mais de 1 MB de leituras, foi descartado. A cópia feita pela mudança estava igual ao original, arquivo por arquivo: a perda veio do reinício, e aconteceria em qualquer outro (uma queda de energia, uma atualização). O comportamento foi reproduzido num InfluxDB de teste (v2.10.1), e a opção `storage-wal-flush-on-shutdown` não o evitou.
+
+O que protege é pedir um backup com o banco ligado: para atendê-lo, o InfluxDB passa o WAL para os arquivos definitivos e apaga o WAL antigo. No teste, depois do backup, nenhum reinício perdeu leituras.
 
 ## Por quê
 
@@ -45,10 +53,12 @@ O aviso por tentativa piorava o problema: com o banco parado, o servidor escrevi
 
 ## Como ficou
 
-- **Banco.** O instalador compara a partição do projeto com a do banco. Se forem a mesma, nada muda. Se não forem, ele para o InfluxDB, copia o banco para `telemetria-cria-dados/influxdb`, confere a cópia arquivo por arquivo, aponta o `/etc/influxdb/config.toml` para a pasta nova e religa. O original só é apagado depois que o InfluxDB abre a cópia e reconhece a configuração que já existia; se algo falhar, tudo volta a ser como antes. As regras estão em `servidor/base/pasta-de-dados.sh`, que também roda sozinho numa instalação que já existe.
+- **Banco.** O instalador compara a partição do projeto com a do banco. Se forem a mesma, nada muda. Se não forem, ele faz um backup com o banco ligado (se o backup falhar, o banco não é parado), para o InfluxDB, copia o banco para `telemetria-cria-dados/influxdb`, confere a cópia arquivo por arquivo, aponta o `/etc/influxdb/config.toml` para a pasta nova e religa. O original só é apagado depois que o InfluxDB abre a cópia e reconhece a configuração que já existia; se algo falhar, tudo volta a ser como antes. As regras estão em `servidor/base/pasta-de-dados.sh`, que também roda sozinho numa instalação que já existe.
 - **Partida.** O InfluxDB passa a esperar o disco do banco estar montado (`RequiresMountsFor`), para não criar um banco vazio na pasta desmontada.
 - **Registro.** `servidor/src/avisos.js` resume os avisos repetidos. Num teste de 65 s com o banco fora do ar, 603 tentativas com falha geraram 2 linhas. Os totais exatos continuam na rota `/saude`.
 - **Fotos.** Já ficavam em `servidor/imagens/`, dentro do projeto, com espaço mínimo conferido antes de cada gravação.
+
+- **Depois de um disco cheio.** O roteiro de recuperação passa a incluir um backup logo depois de religar o InfluxDB, antes de qualquer outro reinício.
 
 ## O que continua fora do disco do projeto
 

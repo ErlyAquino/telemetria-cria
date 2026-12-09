@@ -516,13 +516,14 @@ arduino-cli monitor -p /dev/ttyUSB0 -c baudrate=115200
    du -xsh ~/.[!.]* ~/* 2>/dev/null | sort -rh | head
    ```
 
-2. **Religue o banco.** Depois de várias falhas seguidas, o sistema desiste de reiniciá-lo sozinho:
+2. **Religue o banco e faça um backup em seguida.** Depois de várias falhas seguidas, o sistema desiste de reiniciar o banco sozinho. O backup vem logo depois, antes de qualquer outro reinício: o disco cheio pode estragar um arquivo interno do banco, e sem o backup as medidas gravadas depois de religar somem no reinício seguinte:
 
    ```
    sudo systemctl reset-failed influxdb && sudo systemctl start influxdb
+   sudo influx backup ~/copia-do-banco-$(date +%F)
    ```
 
-3. **Mude o banco para um disco maior**, se o computador tiver outro. Troque `/caminho/do/disco` pela pasta onde esse disco aparece; o banco só sai do lugar antigo depois de conferido:
+3. **Mude o banco para um disco maior**, se o computador tiver outro. Troque `/caminho/do/disco` pela pasta onde esse disco aparece; o script faz um backup antes de parar o banco e só o tira do lugar antigo depois de conferir a cópia:
 
    ```
    sudo bash ~/telemetria-cria/servidor/base/pasta-de-dados.sh --dados /caminho/do/disco

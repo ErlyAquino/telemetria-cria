@@ -397,7 +397,7 @@ No Windows, use o **Git Bash** ou o PowerShell. Os comandos do gateway e da cali
 
 ### 13.1 O servidor base: broker, hora e banco
 
-> **Confira antes o disco em que o banco vai ficar.** O banco de dados fica no disco em que o projeto está e cresce a cada leitura. Se esse disco encher, o banco para de gravar e as leituras se perdem, mesmo com o painel aberto. Veja quanto há livre com `df -h ~/telemetria-cria` (coluna `Disp.` ou `Avail`) e deixe folga: o mesmo disco pode receber o que outros programas baixam, e só a Arduino IDE com o núcleo do ESP32 ocupa cerca de 10 GB da pasta pessoal. Em 09/12/2026, o servidor do projeto ficou 4 h 25 min sem gravar por isso: uma partição de 55 GB, dividida entre o sistema, a pasta pessoal e o banco, encheu com arquivos de outros programas. As saídas estão na seção 29.
+> **Confira antes o disco em que o banco vai ficar.** O banco de dados fica no disco em que o projeto está e cresce a cada leitura. Se esse disco encher, o banco para de gravar e as leituras se perdem, mesmo com o painel aberto. Veja quanto há livre com `df -h ~/telemetria-cria` (coluna `Disp.` ou `Avail`) e deixe folga: o mesmo disco pode receber o que outros programas baixam, e só a Arduino IDE com o núcleo do ESP32 ocupa cerca de 10 GB da pasta pessoal. Em 09/12/2026, o servidor do projeto perdeu 4 h 52 min de leituras por isso: uma partição de 55 GB, dividida entre o sistema, a pasta pessoal e o banco, encheu com arquivos de outros programas. As saídas estão na seção 29.
 
 No servidor, com o computador ligado à internet. O comando funciona em qualquer pasta:
 
@@ -1182,7 +1182,7 @@ Para o teste de aceitação de 24 h, com os seis critérios do plano de trabalho
 | Painel: nó "sem notícia" | O nó nunca publicou desde que o servidor ligou; os valores vêm do banco |
 | Painel: nó USB off-line | Passaram 30 s sem leitura: veja o terminal do gateway |
 
-**Se o disco do banco encher.** O servidor guarda as leituras na memória por até 2 h; o que esperar mais do que isso é descartado. Há três saídas, da mais rápida para a mais duradoura:
+**Se o disco do banco encher.** O servidor guarda as leituras na memória por até 2 h; o que esperar mais do que isso é descartado. Faça os passos 1 e 2, nessa ordem; o 3 é para quem tem outro disco:
 
 1. **Libere espaço.** O comando abaixo mostra o que mais ocupa a pasta pessoal. Costuma pesar o que os programas baixam (`~/.arduino15`, `~/.cache`, `~/.npm`), e não o banco.
 
@@ -1190,13 +1190,16 @@ Para o teste de aceitação de 24 h, com os seis critérios do plano de trabalho
    du -xsh ~/.[!.]* ~/* 2>/dev/null | sort -rh | head
    ```
 
-2. **Religue o banco.** Depois de várias falhas seguidas, o `systemd` desiste de reiniciá-lo sozinho:
+2. **Religue o banco e faça um backup em seguida.** Depois de várias falhas seguidas, o `systemd` desiste de reiniciar o banco sozinho. O backup vem logo depois, antes de qualquer outro reinício. O disco cheio pode deixar estragado o arquivo de espera do InfluxDB (o WAL, onde as leituras ficam até irem para os arquivos definitivos); nesse caso, o que for gravado depois de religar some no reinício seguinte. O backup obriga o InfluxDB a passar tudo para os arquivos definitivos. Em 09/12/2026, 2 h 26 min de leituras já gravadas se perderam por falta desse passo.
 
    ```bash
    sudo systemctl reset-failed influxdb && sudo systemctl start influxdb
+   sudo influx backup ~/copia-do-banco-$(date +%F)
    ```
 
-3. **Mude o banco para um disco maior**, se o computador tiver outro. Troque `/caminho/do/disco` pela pasta onde esse disco aparece. O banco vai para `influxdb`, dentro dela, e só é apagado do lugar antigo depois que a cópia é conferida e o InfluxDB a reconhece. O disco precisa ser do Linux (ext4, btrfs, xfs); os do Windows (NTFS, exFAT, FAT) não servem.
+   Se `journalctl -u influxdb | grep "File corrupt"` mostrar alguma linha, o WAL ficou estragado e o backup é indispensável.
+
+3. **Mude o banco para um disco maior**, se o computador tiver outro. Troque `/caminho/do/disco` pela pasta onde esse disco aparece. O banco vai para `influxdb`, dentro dela. O script faz um backup antes de parar o banco, e só o apaga do lugar antigo depois que a cópia é conferida e o InfluxDB a reconhece. O disco precisa ser do Linux (ext4, btrfs, xfs); os do Windows (NTFS, exFAT, FAT) não servem.
 
    ```bash
    sudo bash ~/telemetria-cria/servidor/base/pasta-de-dados.sh --dados /caminho/do/disco
