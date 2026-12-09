@@ -17,6 +17,8 @@ import {
   setLogger,
 } from '@influxdata/influxdb-client';
 
+import { criarAvisoResumido } from './avisos.js';
+
 // Limite de pontos devolvidos ao gráfico do painel, para não pesar no celular.
 const PONTOS_MAXIMOS_NO_GRAFICO = 720;
 // Tempo máximo tentando gravar um lote com o InfluxDB fora do ar.
@@ -46,6 +48,17 @@ export function criarBanco({ url, org, bucket, token }) {
     ultimoSucesso: null,
   };
 
+  // Com o banco fora do ar, as falhas se repetem várias vezes por segundo: só
+  // a primeira vai inteira para o registro, e as seguintes viram um resumo por
+  // minuto. Os totais exatos continuam em "contagem" (rota /saude).
+  const avisarFalha = criarAvisoResumido({
+    resumir: ({ vezes, ultimo, segundos }) =>
+      `InfluxDB: mais ${vezes} tentativas de gravação com falha em ${segundos} s (a última: ${ultimo}); o servidor segue tentando.`,
+  });
+  const avisarDescarte = criarAvisoResumido({
+    resumir: ({ soma, ultimo, segundos }) => `InfluxDB: mais ${soma} linhas DESCARTADAS em ${segundos} s (${ultimo}).`,
+  });
+
   // A gravação é feita em lotes: no máximo 250 ms de espera ou 100 pontos.
   // O lote fica na memória até ser enviado: se o processo morrer de repente
   // (falta de energia sem no-break, por exemplo), perde-se o que estava nele.
@@ -68,15 +81,23 @@ export function criarBanco({ url, org, bucket, token }) {
       contagem.ultimaFalha = { quando: Date.now(), erro: erro.message };
       const vaiTentarDeNovo = canRetryHttpCall(erro) && tentativa <= MAXIMO_DE_TENTATIVAS && Date.now() < expira;
       if (vaiTentarDeNovo) {
-        console.error(`InfluxDB: falha ao gravar ${linhas.length} linhas (${erro.message}); nova tentativa automática.`);
+        avisarFalha(`InfluxDB: falha ao gravar ${linhas.length} linhas (${erro.message}); nova tentativa automática.`, {
+          detalhe: erro.message,
+        });
       } else {
         contagem.linhasDescartadas += linhas.length;
-        console.error(`InfluxDB: ${linhas.length} linhas DESCARTADAS (${erro.message}).`);
+        avisarDescarte(`InfluxDB: ${linhas.length} linhas DESCARTADAS (${erro.message}).`, {
+          valor: linhas.length,
+          detalhe: erro.message,
+        });
       }
     },
     writeRetrySkipped({ lines: linhas }) {
       contagem.linhasDescartadas += linhas.length;
-      console.error(`InfluxDB: ${linhas.length} linhas DESCARTADAS: o buffer de espera encheu.`);
+      avisarDescarte(`InfluxDB: ${linhas.length} linhas DESCARTADAS: o buffer de espera encheu.`, {
+        valor: linhas.length,
+        detalhe: 'o buffer de espera encheu',
+      });
     },
   });
   const consulta = influx.getQueryApi(org);

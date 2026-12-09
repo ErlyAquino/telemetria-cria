@@ -91,6 +91,14 @@ O comando funciona em qualquer pasta. O que ele pergunta, na ordem:
 
 Guarde o papel: só as senhas do `servidor` e do `teste` ficam salvas no computador.
 
+> **Atenção ao disco do banco.** O banco de dados fica no disco em que o projeto está e cresce a cada medida. Se esse disco encher, o banco para de gravar e as medidas se perdem, mesmo com o painel aberto. Antes de instalar, veja quanto há livre (coluna `Disp.` ou `Avail`):
+>
+> ```bash
+> df -h ~/telemetria-cria
+> ```
+>
+> Deixe folga: o mesmo disco pode receber o que outros programas baixam, e só o software Arduino do passo 4 ocupa cerca de 10 GB da pasta pessoal. No fim, o instalador mostra a pasta do banco e o espaço livre nela, e avisa se houver menos de 2 GB. Se a pasta do projeto estiver num disco diferente do disco do sistema, ele cria ao lado dela a pasta `telemetria-cria-dados` e põe o banco ali: não a apague. O que fazer se o disco encher está em [Se algo der errado](#se-algo-der-errado).
+
 No fim, o instalador faz um teste. Precisam aparecer quatro linhas com `OK`:
 
 ```text
@@ -332,7 +340,30 @@ systemctl --user status telemetria-servidor --no-pager
 | O `npm start` diz `Falta MQTT_SENHA no .env` | O instalador não terminou: rode-o de novo. Se a mensagem continuar, veja [`servidor/base/README.md`](servidor/base/README.md) |
 | O `npm start` termina com `EADDRINUSE` | Já existe um painel ligado, em outra janela ou como serviço |
 | O instalador para com outro erro | Espere um minuto e rode de novo (passo 1.4): logo depois de ligar, o próprio sistema pode estar instalando atualizações |
+| O painel abre, mas os gráficos param de receber pontos e `http://localhost:3000/saude` mostra `"ok":false` | O disco do banco pode ter enchido: `df -h` mostra `100%` na coluna `Uso%`. Veja as saídas logo abaixo desta tabela |
 | O painel abre no servidor, mas não no celular | O celular está em outro Wi-Fi, ou o firewall está ativo e a porta 3000 não foi liberada (passo 2.2) |
+
+**Se o disco do banco encher.** O servidor guarda as medidas na memória por até 2 h; o que esperar mais do que isso se perde. Há três saídas, da mais rápida para a mais duradoura:
+
+1. **Libere espaço.** O comando abaixo mostra o que mais ocupa a pasta pessoal. Costuma pesar o que os programas baixam (`~/.arduino15`, `~/.cache`, `~/.npm`), e não o banco.
+
+   ```bash
+   du -xsh ~/.[!.]* ~/* 2>/dev/null | sort -rh | head
+   ```
+
+2. **Religue o banco.** Depois de várias falhas seguidas, o sistema desiste de reiniciá-lo sozinho:
+
+   ```bash
+   sudo systemctl reset-failed influxdb && sudo systemctl start influxdb
+   ```
+
+3. **Mude o banco para um disco maior**, se o computador tiver outro. Troque `/caminho/do/disco` pela pasta onde esse disco aparece; o banco vai para `influxdb`, dentro dela, e só sai do lugar antigo depois de conferido:
+
+   ```bash
+   sudo bash ~/telemetria-cria/servidor/base/pasta-de-dados.sh --dados /caminho/do/disco
+   ```
+
+Para conferir, `curl -s http://localhost:3000/saude` precisa mostrar `"gravacaoEmDia":true`. Os detalhes e o caso que motivou este aviso estão em [`servidor/base/README.md`](servidor/base/README.md#onde-ficam-os-dados).
 
 </details>
 

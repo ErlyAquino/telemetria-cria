@@ -1526,6 +1526,19 @@ Tutorial 00 usa <code>~/Projetos</code>) troca
 <h2 id="13-o-servidor-linux">13. O servidor (Linux)</h2>
 <h3 id="131-o-servidor-base-broker-hora-e-banco">13.1 O servidor base:
 broker, hora e banco</h3>
+<blockquote>
+<p><strong>Confira antes o disco em que o banco vai ficar.</strong> O
+banco de dados fica no disco em que o projeto está e cresce a cada
+leitura. Se esse disco encher, o banco para de gravar e as leituras se
+perdem, mesmo com o painel aberto. Veja quanto há livre com
+<code>df -h ~/telemetria-cria</code> (coluna <code>Disp.</code> ou
+<code>Avail</code>) e deixe folga: o mesmo disco pode receber o que
+outros programas baixam, e só a Arduino IDE com o núcleo do ESP32 ocupa
+cerca de 10 GB da pasta pessoal. Em 09/12/2026, o servidor do projeto
+ficou 4 h 25 min sem gravar por isso: uma partição de 55 GB, dividida
+entre o sistema, a pasta pessoal e o banco, encheu com arquivos de
+outros programas. As saídas estão na seção 29.</p>
+</blockquote>
 <p>No servidor, com o computador ligado à internet. O comando funciona
 em qualquer pasta:</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> bash ~/telemetria-cria/servidor/base/instalar.sh</span></code></pre></div>
@@ -1550,11 +1563,11 @@ cada usuário MQTT</strong>: <code>servidor</code>, <code>ar</code>,
 <li>configura o chrony para atender os nós da rede local, mesmo sem
 internet;</li>
 <li>acrescenta o repositório oficial da InfluxData (conferindo a
-impressão digital da chave), instala o InfluxDB 2, <strong>pede o
-usuário e a senha do administrador do banco</strong> (pelo menos 8
-caracteres), cria a organização <code>cria</code>, o bucket
-<code>telemetria</code> e um token que só lê e escreve nesse
-bucket;</li>
+impressão digital da chave), instala o InfluxDB 2, põe o banco no disco
+do projeto, <strong>pede o usuário e a senha do administrador do
+banco</strong> (pelo menos 8 caracteres), cria a organização
+<code>cria</code>, o bucket <code>telemetria</code> e um token que só lê
+e escreve nesse bucket;</li>
 <li>libera as portas 1883, 123 e 8086 no firewall, se o <code>ufw</code>
 estiver ativo, e faz um autoteste.</li>
 </ol>
@@ -1577,6 +1590,13 @@ caminho até os arquivos de configuração.</p>
 raiz do repositório, com a senha do <code>servidor</code>, a do
 <code>teste</code> e o token do banco. O script pode ser rodado de novo:
 o que já estiver feito é mantido.</p>
+<p>Entre as últimas linhas, o script mostra a pasta do banco e o espaço
+livre no disco dela, e avisa se houver menos de 2 GB. Com o projeto no
+disco do sistema, o banco fica em <code>/var/lib/influxdb</code>. Com o
+projeto em outro disco, o script cria a pasta
+<code>telemetria-cria-dados</code>, ao lado da pasta do projeto, e põe o
+banco ali: não a apague. Para escolher outra pasta, acrescente
+<code>--dados PASTA</code> ao comando.</p>
 <p>Depois de instalar:</p>
 <ul>
 <li><p><strong>Reserve um IP fixo para o servidor</strong> no ponto de
@@ -2653,6 +2673,19 @@ logo na partida</td>
 liberada no firewall (seção 13.1)</td>
 </tr>
 <tr class="odd">
+<td>O painel abre, mas os gráficos param de receber pontos;
+<code>/saude</code> mostra <code>&quot;ok&quot;:false</code> e
+<code>&quot;gravacaoEmDia&quot;:false</code></td>
+<td>O disco do banco pode ter enchido: <code>df -h</code> mostra
+<code>100%</code> na coluna <code>Uso%</code>. Siga os três passos logo
+abaixo desta tabela</td>
+</tr>
+<tr class="even">
+<td><code>journalctl -u influxdb -n 20</code> mostra
+<code>no space left on device</code></td>
+<td>O disco do banco encheu: os mesmos três passos</td>
+</tr>
+<tr class="odd">
 <td>Painel: “Nenhum nó publicou ainda”</td>
 <td>Nenhuma leitura chegou: rode o nó simulado (seção 19) para separar
 problema do servidor de problema do nó</td>
@@ -2742,6 +2775,31 @@ banco</td>
 </tr>
 </tbody>
 </table>
+<p><strong>Se o disco do banco encher.</strong> O servidor guarda as
+leituras na memória por até 2 h; o que esperar mais do que isso é
+descartado. Há três saídas, da mais rápida para a mais duradoura:</p>
+<ol type="1">
+<li><p><strong>Libere espaço.</strong> O comando abaixo mostra o que
+mais ocupa a pasta pessoal. Costuma pesar o que os programas baixam
+(<code>~/.arduino15</code>, <code>~/.cache</code>, <code>~/.npm</code>),
+e não o banco.</p>
+<div class="sourceCode" id="cb49"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="fu">du</span> <span class="at">-xsh</span> ~/.<span class="pp">[</span><span class="ss">!.</span><span class="pp">]*</span> ~/<span class="pp">*</span> <span class="dv">2</span><span class="op">&gt;</span>/dev/null <span class="kw">|</span> <span class="fu">sort</span> <span class="at">-rh</span> <span class="kw">|</span> <span class="fu">head</span></span></code></pre></div></li>
+<li><p><strong>Religue o banco.</strong> Depois de várias falhas
+seguidas, o <code>systemd</code> desiste de reiniciá-lo sozinho:</p>
+<div class="sourceCode" id="cb50"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl reset-failed influxdb <span class="kw">&amp;&amp;</span> <span class="fu">sudo</span> systemctl start influxdb</span></code></pre></div></li>
+<li><p><strong>Mude o banco para um disco maior</strong>, se o
+computador tiver outro. Troque <code>/caminho/do/disco</code> pela pasta
+onde esse disco aparece. O banco vai para <code>influxdb</code>, dentro
+dela, e só é apagado do lugar antigo depois que a cópia é conferida e o
+InfluxDB a reconhece. O disco precisa ser do Linux (ext4, btrfs, xfs);
+os do Windows (NTFS, exFAT, FAT) não servem.</p>
+<div class="sourceCode" id="cb51"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> bash ~/telemetria-cria/servidor/base/pasta-de-dados.sh <span class="at">--dados</span> /caminho/do/disco</span></code></pre></div></li>
+</ol>
+<p>Depois, <code>curl -s http://localhost:3000/saude</code> precisa
+mostrar <code>&quot;gravacaoEmDia&quot;:true</code>. Para não chegar a esse ponto,
+olhe o <code>df -h</code> de tempos em tempos e mantenha o backup da
+seção 21. O caso de 09/12/2026 está contado em <a href="../decisoes/2026-12-09-banco-no-disco-do-projeto.md"><code>decisoes/2026-12-09-banco-no-disco-do-projeto.md</code></a>,
+e os detalhes de onde cada dado fica, em <a href="../servidor/base/README.md#onde-ficam-os-dados"><code>servidor/base/README.md</code></a>.</p>
 <h2 id="30-próximos-passos">30. Próximos passos</h2>
 <ul>
 <li><strong>O nó da horta</strong> (<code>firmware/horta-no1</code>):

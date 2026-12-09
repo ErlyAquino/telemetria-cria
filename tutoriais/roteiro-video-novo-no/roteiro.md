@@ -178,7 +178,9 @@ OK  o broker recusa conexões sem senha.
 OK  o InfluxDB responde.
 ```
 
-Depois de três linhas sobre o relógio, vem `==> Pronto`, com os endereços do computador.
+Depois de três linhas sobre o relógio, vem `==> Pronto`, com os endereços do computador e a pasta do banco de dados, com o espaço livre no disco dela.
+
+**Atenção ao disco do banco:** o banco fica no disco em que o projeto está e cresce a cada medida. Se esse disco encher, o banco para de gravar e as medidas se perdem, mesmo com o painel aberto. Antes de gravar a cena, confira o espaço livre com `df -h ~/telemetria-cria` e deixe folga: só o software Arduino da cena 8 ocupa cerca de 10 GB da pasta pessoal. O que fazer se o disco encher está em "Se algo der errado".
 
 > **Fala:** Agora o instalador do projeto. Com um único comando, ele instala e configura os três ajudantes do servidor: o Mosquitto, que recebe as mensagens dos nós; o chrony, que dá a hora certa; e o InfluxDB, que guarda as medidas. Durante a instalação, ele pede as cinco senhas que anotamos, cada uma duas vezes: a do usuário servidor, as dos três projetos e a do banco de dados. No fim, o próprio instalador faz um teste. Quatro linhas com OK: está tudo certo.
 
@@ -504,6 +506,29 @@ arduino-cli monitor -p /dev/ttyUSB0 -c baudrate=115200
 | O `npm start` termina com `EADDRINUSE` | Já existe um painel ligado, em outra janela ou como serviço |
 | O instalador para com outro erro | Espere um minuto e rode de novo: logo depois de ligar, o próprio sistema pode estar instalando atualizações |
 | O painel abre no servidor, mas não no celular | O celular está em outro Wi-Fi, ou o firewall está ativo e a porta 3000 não foi liberada |
+| O painel abre, mas os gráficos param de receber pontos, e `curl http://localhost:3000/saude` mostra `"ok":false` | O disco do banco pode ter enchido: `df -h` mostra `100%` na coluna `Uso%`. Veja as três saídas abaixo |
+
+**Se o disco do banco encher.** O servidor guarda as medidas na memória por até 2 h; o que esperar mais do que isso se perde.
+
+1. **Libere espaço.** Este comando mostra o que mais ocupa a pasta pessoal; costuma pesar o que os programas baixam (`~/.arduino15`, `~/.cache`, `~/.npm`), e não o banco:
+
+   ```
+   du -xsh ~/.[!.]* ~/* 2>/dev/null | sort -rh | head
+   ```
+
+2. **Religue o banco.** Depois de várias falhas seguidas, o sistema desiste de reiniciá-lo sozinho:
+
+   ```
+   sudo systemctl reset-failed influxdb && sudo systemctl start influxdb
+   ```
+
+3. **Mude o banco para um disco maior**, se o computador tiver outro. Troque `/caminho/do/disco` pela pasta onde esse disco aparece; o banco só sai do lugar antigo depois de conferido:
+
+   ```
+   sudo bash ~/telemetria-cria/servidor/base/pasta-de-dados.sh --dados /caminho/do/disco
+   ```
+
+Para conferir, `curl -s http://localhost:3000/saude` precisa mostrar `"gravacaoEmDia":true`. Os detalhes estão em `servidor/base/README.md`.
 
 ### No software Arduino
 
