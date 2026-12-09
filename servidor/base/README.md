@@ -66,7 +66,7 @@ Numa instalação que já existe, o banco é movido sem reinstalar nada e sem in
 sudo bash ~/telemetria-cria/servidor/base/pasta-de-dados.sh
 ```
 
-O script para o InfluxDB, copia o banco, confere a cópia arquivo por arquivo, aponta o `/etc/influxdb/config.toml` para a pasta nova e religa o InfluxDB. O original só é apagado depois que o InfluxDB abre a cópia e reconhece a configuração que já existia; se algo falhar, o banco continua onde estava. Durante a cópia o servidor da telemetria guarda as leituras na memória (por até 2 h) e as grava quando o banco volta. O InfluxDB também passa a esperar o disco do banco estar montado antes de subir.
+O script primeiro faz um backup com o banco ligado, na pasta `telemetria-cria-dados`; se o backup falhar, ele não para o banco. Depois para o InfluxDB, copia o banco, confere a cópia arquivo por arquivo, aponta o `/etc/influxdb/config.toml` para a pasta nova e religa o InfluxDB. O original só é apagado depois que o InfluxDB abre a cópia e reconhece a configuração que já existia; se algo falhar, o banco continua onde estava. Durante a cópia o servidor da telemetria guarda as leituras na memória (por até 2 h) e as grava quando o banco volta. O InfluxDB também passa a esperar o disco do banco estar montado antes de subir.
 
 Não apague nem renomeie a pasta `telemetria-cria-dados`: o banco é ela.
 
@@ -100,7 +100,15 @@ Com o disco do banco cheio, o InfluxDB recusa as gravações e pode parar. O pai
    sudo systemctl reset-failed influxdb && sudo systemctl start influxdb
    ```
 
-4. Confira: `systemctl is-active influxdb` responde `active`, e `curl -s http://localhost:3000/saude` mostra `"gravacaoEmDia":true`.
+4. **Faça um backup em seguida, antes de qualquer outro reinício.** O disco cheio pode deixar estragado o arquivo de espera do banco (WAL). Nesse caso, o que for gravado depois de religar some no reinício seguinte do InfluxDB, seja ele pedido, por atualização ou por queda de energia. O backup obriga o InfluxDB a passar tudo para os arquivos definitivos. Troque a pasta por uma num disco com espaço:
+
+   ```bash
+   sudo influx backup ~/copia-do-banco-$(date +%F)
+   ```
+
+5. Confira: `systemctl is-active influxdb` responde `active`, e `curl -s http://localhost:3000/saude` mostra `"gravacaoEmDia":true`.
+
+Para saber se o WAL ficou estragado, procure `File corrupt` no registro: `journalctl -u influxdb | grep "File corrupt"`.
 
 ## Depois de instalar
 

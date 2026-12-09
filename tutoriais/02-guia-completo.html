@@ -1535,7 +1535,7 @@ perdem, mesmo com o painel aberto. Veja quanto há livre com
 <code>Avail</code>) e deixe folga: o mesmo disco pode receber o que
 outros programas baixam, e só a Arduino IDE com o núcleo do ESP32 ocupa
 cerca de 10 GB da pasta pessoal. Em 09/12/2026, o servidor do projeto
-ficou 4 h 25 min sem gravar por isso: uma partição de 55 GB, dividida
+perdeu 4 h 52 min de leituras por isso: uma partição de 55 GB, dividida
 entre o sistema, a pasta pessoal e o banco, encheu com arquivos de
 outros programas. As saídas estão na seção 29.</p>
 </blockquote>
@@ -2777,22 +2777,34 @@ banco</td>
 </table>
 <p><strong>Se o disco do banco encher.</strong> O servidor guarda as
 leituras na memória por até 2 h; o que esperar mais do que isso é
-descartado. Há três saídas, da mais rápida para a mais duradoura:</p>
+descartado. Faça os passos 1 e 2, nessa ordem; o 3 é para quem tem outro
+disco:</p>
 <ol type="1">
 <li><p><strong>Libere espaço.</strong> O comando abaixo mostra o que
 mais ocupa a pasta pessoal. Costuma pesar o que os programas baixam
 (<code>~/.arduino15</code>, <code>~/.cache</code>, <code>~/.npm</code>),
 e não o banco.</p>
 <div class="sourceCode" id="cb49"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="fu">du</span> <span class="at">-xsh</span> ~/.<span class="pp">[</span><span class="ss">!.</span><span class="pp">]*</span> ~/<span class="pp">*</span> <span class="dv">2</span><span class="op">&gt;</span>/dev/null <span class="kw">|</span> <span class="fu">sort</span> <span class="at">-rh</span> <span class="kw">|</span> <span class="fu">head</span></span></code></pre></div></li>
-<li><p><strong>Religue o banco.</strong> Depois de várias falhas
-seguidas, o <code>systemd</code> desiste de reiniciá-lo sozinho:</p>
-<div class="sourceCode" id="cb50"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl reset-failed influxdb <span class="kw">&amp;&amp;</span> <span class="fu">sudo</span> systemctl start influxdb</span></code></pre></div></li>
+<li><p><strong>Religue o banco e faça um backup em seguida.</strong>
+Depois de várias falhas seguidas, o <code>systemd</code> desiste de
+reiniciar o banco sozinho. O backup vem logo depois, antes de qualquer
+outro reinício. O disco cheio pode deixar estragado o arquivo de espera
+do InfluxDB (o WAL, onde as leituras ficam até irem para os arquivos
+definitivos); nesse caso, o que for gravado depois de religar some no
+reinício seguinte. O backup obriga o InfluxDB a passar tudo para os
+arquivos definitivos. Em 09/12/2026, 2 h 26 min de leituras já gravadas
+se perderam por falta desse passo.</p>
+<div class="sourceCode" id="cb50"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl reset-failed influxdb <span class="kw">&amp;&amp;</span> <span class="fu">sudo</span> systemctl start influxdb</span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> influx backup ~/copia-do-banco-<span class="va">$(</span><span class="fu">date</span> +%F<span class="va">)</span></span></code></pre></div>
+<p>Se <code>journalctl -u influxdb | grep &quot;File corrupt&quot;</code> mostrar
+alguma linha, o WAL ficou estragado e o backup é indispensável.</p></li>
 <li><p><strong>Mude o banco para um disco maior</strong>, se o
 computador tiver outro. Troque <code>/caminho/do/disco</code> pela pasta
 onde esse disco aparece. O banco vai para <code>influxdb</code>, dentro
-dela, e só é apagado do lugar antigo depois que a cópia é conferida e o
-InfluxDB a reconhece. O disco precisa ser do Linux (ext4, btrfs, xfs);
-os do Windows (NTFS, exFAT, FAT) não servem.</p>
+dela. O script faz um backup antes de parar o banco, e só o apaga do
+lugar antigo depois que a cópia é conferida e o InfluxDB a reconhece. O
+disco precisa ser do Linux (ext4, btrfs, xfs); os do Windows (NTFS,
+exFAT, FAT) não servem.</p>
 <div class="sourceCode" id="cb51"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> bash ~/telemetria-cria/servidor/base/pasta-de-dados.sh <span class="at">--dados</span> /caminho/do/disco</span></code></pre></div></li>
 </ol>
 <p>Depois, <code>curl -s http://localhost:3000/saude</code> precisa

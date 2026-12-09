@@ -31,6 +31,19 @@ parar_influxdb() { systemctl stop influxdb; }
 iniciar_influxdb() { systemctl start influxdb; }
 usuario_do_banco_entra() { runuser -u "$INFLUX_USUARIO" -- test -x "$1"; }
 
+# Faz uma cópia do banco com ele ligado. Além de ser uma cópia de segurança, o
+# pedido de backup obriga o InfluxDB a passar para os arquivos definitivos tudo
+# o que ainda está só no arquivo de espera (WAL). Isso precisa acontecer antes
+# de qualquer parada: se o WAL tiver um trecho estragado (um disco cheio deixa
+# isso), o InfluxDB joga fora, ao religar, tudo o que foi gravado depois do
+# estrago. Foi assim que as leituras de 13h31 a 15h57 de 09/12/2026 se perderam.
+copiar_banco_ligado() {
+  local saida
+  saida="$(influx backup "$1" 2>&1)" && return 0
+  printf '%s\n' "$saida" | tail -3 | sed 's/^/    /'
+  return 1
+}
+
 # Faz o InfluxDB esperar o disco do banco estar montado antes de subir. Sem
 # isso, se o disco de dados demorar ou faltar na partida do computador, o
 # InfluxDB criaria um banco novo e vazio na pasta desmontada, no disco do sistema.
@@ -190,7 +203,7 @@ desfazer_mudanca_do_banco() {
 # abre a cópia e reconhece a configuração que já existia.
 mover_banco() {
   local origem="$1" destino="$2" parte antes depois config_antiga="" tinha_leituras=nao
-  local precisa_mb livre_mb iguais existentes=()
+  local precisa_mb livre_mb iguais copia existentes=()
 
   for parte in "${PARTES_DO_BANCO[@]}"; do
     [[ -e "$origem/$parte" ]] && existentes+=("$parte")
@@ -211,10 +224,27 @@ mover_banco() {
   fi
 
   antes="$(banco_configurado)"
+  if ! install -d -m 755 "$(dirname "$destino")"; then
+    aviso "Não foi possível criar $(dirname "$destino")."
+    return 1
+  fi
+  # Com o banco no ar e com leituras, nada para antes de uma cópia: veja
+  # copiar_banco_ligado. Com o banco fora do ar não há o que consolidar.
+  if [[ "$antes" == sim ]]; then
+    copia="$(dirname "$destino")/backup-antes-de-mover-$(date +%Y%m%d-%H%M%S)"
+    aviso "Copiando o banco, ainda ligado, para $copia..."
+    if ! copiar_banco_ligado "$copia"; then
+      rm -rf -- "$copia"
+      aviso "A cópia de segurança falhou, e por isso o banco não foi parado nem movido."
+      aviso "Ela usa o token de administrador, em /root/.influxdbv2/configs: confira com 'sudo influx bucket list'."
+      return 1
+    fi
+  elif [[ "$antes" == sem-resposta && "$tinha_leituras" == sim ]]; then
+    aviso "Atenção: o InfluxDB não está respondendo, então não foi possível copiar o banco antes de mover."
+  fi
   aviso "Movendo o banco de $origem para $destino..."
   parar_influxdb || { aviso "Não foi possível parar o InfluxDB."; return 1; }
-  if ! install -d -m 755 "$(dirname "$destino")" \
-    || ! install -d -m 750 -o "$INFLUX_USUARIO" -g "$INFLUX_USUARIO" "$destino"; then
+  if ! install -d -m 750 -o "$INFLUX_USUARIO" -g "$INFLUX_USUARIO" "$destino"; then
     aviso "Não foi possível criar $destino."
     iniciar_influxdb || true
     return 1
@@ -269,7 +299,8 @@ mover_banco() {
 
   for parte in "${existentes[@]}"; do rm -rf -- "${origem:?}/$parte"; done
   aviso "OK  o banco agora fica em $destino ($(livre_mb_em "$destino") MB livres nesse disco)."
-  ((${#existentes[@]} == 0)) || aviso "A cópia antiga, em $origem, foi apagada depois da conferência."
+  ((${#existentes[@]} == 0)) || aviso "O banco antigo, em $origem, foi apagado depois da conferência."
+  [[ -z "${copia:-}" ]] || aviso "A cópia de segurança ficou em $copia: pode ser apagada quando o painel mostrar os dados antigos."
 }
 
 # Ponto de entrada: decide a pasta, confere e move se for preciso.

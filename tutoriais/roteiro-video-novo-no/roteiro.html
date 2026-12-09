@@ -1354,13 +1354,17 @@ ocupa a pasta pessoal; costuma pesar o que os programas baixam
 (<code>~/.arduino15</code>, <code>~/.cache</code>, <code>~/.npm</code>),
 e não o banco:</p>
 <pre><code>du -xsh ~/.[!.]* ~/* 2&gt;/dev/null | sort -rh | head</code></pre></li>
-<li><p><strong>Religue o banco.</strong> Depois de várias falhas
-seguidas, o sistema desiste de reiniciá-lo sozinho:</p>
-<pre><code>sudo systemctl reset-failed influxdb &amp;&amp; sudo systemctl start influxdb</code></pre></li>
+<li><p><strong>Religue o banco e faça um backup em seguida.</strong>
+Depois de várias falhas seguidas, o sistema desiste de reiniciar o banco
+sozinho. O backup vem logo depois, antes de qualquer outro reinício: o
+disco cheio pode estragar um arquivo interno do banco, e sem o backup as
+medidas gravadas depois de religar somem no reinício seguinte:</p>
+<pre><code>sudo systemctl reset-failed influxdb &amp;&amp; sudo systemctl start influxdb
+sudo influx backup ~/copia-do-banco-$(date +%F)</code></pre></li>
 <li><p><strong>Mude o banco para um disco maior</strong>, se o
 computador tiver outro. Troque <code>/caminho/do/disco</code> pela pasta
-onde esse disco aparece; o banco só sai do lugar antigo depois de
-conferido:</p>
+onde esse disco aparece; o script faz um backup antes de parar o banco e
+só o tira do lugar antigo depois de conferir a cópia:</p>
 <pre><code>sudo bash ~/telemetria-cria/servidor/base/pasta-de-dados.sh --dados /caminho/do/disco</code></pre></li>
 </ol>
 <p>Para conferir, <code>curl -s http://localhost:3000/saude</code>
