@@ -41,3 +41,9 @@ Thumbs.db
 
 # Estado local do gateway (último boot de cada nó)
 gateway/.estado/
+
+# Dados, análises e relatórios dos ensaios: ficam fora do repositório público.
+# Só o roteiro do teste e o exemplo das medidas manuais são versionados.
+validacao/*
+!validacao/README.md
+!validacao/medidas-manuais.exemplo.json

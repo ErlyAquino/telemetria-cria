@@ -148,7 +148,7 @@ O nó `no99` é reservado ao autoteste do instalador do servidor (`servidor/base
 
 ### 4.4 O aviso `tds-ligado`: sensor que atrapalha os outros
 
-O sensor de condutividade (TDS Meter) aplica tensão na solução. Enquanto está ligado, a sonda de pH que está na mesma água lê de 2 a 3 unidades acima (`validacao/interferencia-ph-condutividade-2026-12-03/`). Por isso o nó da condutividade liga o sensor só durante a medida e, **antes de ligar**, publica um aviso:
+O sensor de condutividade (TDS Meter) aplica tensão na solução. Enquanto está ligado, a sonda de pH que está na mesma água lê de 2 a 3 unidades acima (ensaio de 03/12/2026). Por isso o nó da condutividade liga o sensor só durante a medida e, **antes de ligar**, publica um aviso:
 
 | Tópico | Unidade | Significado |
 | --- | --- | --- |

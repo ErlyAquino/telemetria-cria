@@ -2,8 +2,8 @@
 //
 // Tudo aqui é função pura: recebe a hora e o valor de cada leitura e devolve a
 // estimativa. Não fala com a rede nem com o banco; os testes estão em
-// test/filtro.test.js e a análise que escolheu o método e os parâmetros, em
-// validacao/reducao-ruido-ph-2026-12-02/.
+// test/filtro.test.js. O motivo da escolha do método está em
+// decisoes/2026-12-02-filtro-de-ruido-do-ph-no-servidor.md.
 //
 // O método é um filtro de Kalman de uma dimensão (item 1), com três acréscimos
 // (itens 2 a 4):
