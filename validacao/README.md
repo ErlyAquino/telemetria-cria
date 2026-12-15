@@ -1,6 +1,6 @@
 # Validação
 
-Esta pasta guarda as evidências do teste de aceitação (Etapa 7) e o relatório com os seis critérios do plano de trabalho. As ferramentas ficam em `servidor/ferramentas/` e rodam a partir da pasta `servidor/`.
+Esta pasta traz o roteiro do teste de aceitação (Etapa 7) e recebe os dados e o relatório com os seis critérios do plano de trabalho. O que as ferramentas geram aqui fica só no computador: o `.gitignore` não deixa ir para o GitHub. As ferramentas ficam em `servidor/ferramentas/` e rodam a partir da pasta `servidor/`.
 
 | Arquivo | O que é |
 | --- | --- |
@@ -64,7 +64,7 @@ O relatório é gerado no servidor, onde ficam o `.env` e o token do banco. Ante
 npm run relatorio -- --inicio 2026-12-08T09:00 --fim 2026-12-09T09:00
 ```
 
-O terminal mostra o período considerado e o resumo; o relatório completo vai para `validacao/relatorio-validacao.md`. Faça o commit do relatório, dos arquivos de `dados/` e do `medidas-manuais.json`: são a evidência do teste.
+O terminal mostra o período considerado e o resumo; o relatório completo vai para `validacao/relatorio-validacao.md`. Guarde uma cópia do relatório, dos arquivos de `dados/` e do `medidas-manuais.json`: são a evidência do teste, e o git não os versiona.
 
 Para os ensaios preliminares, o mesmo comando aceita `--horas 2` (as últimas 2 horas). O `--projetos` substitui a lista padrão, que tem todos os projetos menos `teste`: para os dois projetos-teste e as oficinas juntos, use `--projetos ar,horta,teste`. Com períodos menores que 24 h, o relatório se declara preliminar.
 

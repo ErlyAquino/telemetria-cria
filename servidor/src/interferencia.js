@@ -2,7 +2,7 @@
 //
 // O sensor de condutividade (TDS Meter) aplica tensão na solução. Enquanto ele
 // está ligado, a sonda de pH que está na mesma água lê de 2 a 3 unidades acima
-// (validacao/interferencia-ph-condutividade-2026-12-03). Por isso o nó da
+// (ensaio de 03/12/2026). Por isso o nó da
 // condutividade liga o sensor só na hora da medida e avisa antes de ligar:
 //
 //   cria/{projeto}/{no}/tds-ligado   { "valor": 1150, "unidade": "ms", "t": ... }

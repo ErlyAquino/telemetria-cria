@@ -498,7 +498,7 @@ telemetria-cria/
 │   └── acl                    quem pode publicar onde
 ├── modelos-3d/                arquivos STL dos abrigos e suportes
 ├── calibracao/                ferramenta de calibração pela USB, pontos e relatório de calibração
-├── validacao/                 roteiro do teste de aceitação, evidências e relatório dos seis critérios
+├── validacao/                 roteiro do teste de aceitação; os dados e relatórios gerados ficam só no computador
 ├── decisoes/                  uma decisão técnica por arquivo: data, o quê, por quê, o que se perde
 ├── tutoriais/                 passo a passo para quem vai usar ou replicar; o 02 é o guia completo (md, html e pdf)
 └── caderno/                   o caderno digital do dia a dia

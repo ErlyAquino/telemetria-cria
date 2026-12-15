@@ -6,7 +6,7 @@
 
 ## O que aconteceu em 09/12/2026
 
-O computador do servidor tem duas partições: a do sistema (`/`, 55 GB), onde ficam também a pasta pessoal e o `/var`, e a de dados (`/dados`, 179 GB), onde o projeto foi clonado. O banco e os registros do sistema ficavam na primeira, a menor. O ensaio de 24 h de 03/12 já tinha terminado com essa partição 98% cheia, e a pendência "liberar espaço no disco do servidor" ficou anotada em `validacao/ensaio-final-24h-2026-12-03/caderno.md`.
+O computador do servidor tem duas partições: a do sistema (`/`, 55 GB), onde ficam também a pasta pessoal e o `/var`, e a de dados (`/dados`, 179 GB), onde o projeto foi clonado. O banco e os registros do sistema ficavam na primeira, a menor. O ensaio de 24 h de 03/12 já tinha terminado com essa partição 98% cheia, e a pendência "liberar espaço no disco do servidor" ficou anotada no caderno do ensaio.
 
 | Hora | O que houve |
 | --- | --- |
@@ -37,7 +37,7 @@ O banco foi quem parou porque estava na mesma partição. O tamanho dele não fo
 - O banco não tem leituras entre 11h05min40 e 15h57min28 (4 h 52 min). Foram duas perdas:
   - de 11h05 a 13h31, o servidor descartou 9.911 linhas depois de 2 h tentando gravar;
   - de 13h31 a 15h57, cerca de 9,8 mil leituras chegaram a ser gravadas, pela espera de 2 h do servidor, e sumiram no reinício das 15h57 (veja abaixo).
-- A rota `/saude` respondeu com falha 528 vezes seguidas no verificador de disponibilidade (`validacao/dados/disponibilidade-2026-12-09.jsonl`), ou 4 h 24 min.
+- A rota `/saude` respondeu com falha 528 vezes seguidas no verificador de disponibilidade, ou 4 h 24 min.
 - Foram 2.176.801 tentativas de gravação com falha em 4 h 25 min, cada uma com uma linha de aviso.
 - O painel e o broker continuaram no ar; os nós não reiniciaram.
 
